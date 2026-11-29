@@ -1,0 +1,69 @@
+{
+ "id": "20261130A_kenpo",
+ "date": "2026-12-02",
+ "name": "水曜A",
+ "title": "憲法（これで完成）・10問",
+ "kanzen": "kenpo",
+ "questions": [
+  {
+   "q": 1,
+   "kz": 1,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 2,
+   "kz": 15,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 3,
+   "kz": 35,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 4,
+   "kz": 51,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 5,
+   "kz": 66,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 6,
+   "kz": 80,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 7,
+   "kz": 93,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 8,
+   "kz": 108,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 9,
+   "kz": 121,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 10,
+   "kz": 136,
+   "subject": "憲法",
+   "field": "憲法"
+  }
+ ]
+}

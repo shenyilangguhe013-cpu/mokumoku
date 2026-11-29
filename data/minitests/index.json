@@ -105,6 +105,20 @@
    "name": "土曜B",
    "title": "国際関係（これで完成）・10問",
    "file": "20261123B_kokusai.json"
+  },
+  {
+   "id": "20261130A_kenpo",
+   "date": "2026-12-02",
+   "name": "水曜A",
+   "title": "憲法（これで完成）・10問",
+   "file": "20261130A_kenpo.json"
+  },
+  {
+   "id": "20261130B_kokusai",
+   "date": "2026-12-05",
+   "name": "土曜B",
+   "title": "国際関係（これで完成）・10問",
+   "file": "20261130B_kokusai.json"
   }
  ]
 }
