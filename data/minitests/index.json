@@ -119,6 +119,13 @@
    "name": "土曜B",
    "title": "国際関係（これで完成）・10問",
    "file": "20261130B_kokusai.json"
+  },
+  {
+   "id": "20261201_kaitoshi_suuteki",
+   "date": "2026-12-01",
+   "name": "解き直し",
+   "title": "数的処理（これで完成）・6問",
+   "file": "20261201_kaitoshi_suuteki.json"
   }
  ]
 }
