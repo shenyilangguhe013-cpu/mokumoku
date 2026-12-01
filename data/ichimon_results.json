@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-11-23T06:56:37.081Z",
+  "exportedAt": "2026-12-01T02:19:41.931Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9082,6 +9082,86 @@
         {
           "cardId": "kenpo:70-1",
           "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796091580986_w54p33",
+      "date": "2026-12-01",
+      "deckId": "toeic1readvocab",
+      "deckTitle": "TOEIC第1回模試 Reading 語彙",
+      "minutes": 7,
+      "rows": [
+        {
+          "cardId": "toeic1-p7:127",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:134",
+          "ok": true,
+          "fast": true
+        },
+        {
+          "cardId": "toeic1-p7:090",
+          "ok": true
+        },
+        {
+          "cardId": "toeic1-p7:101",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:013",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:103",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:120",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:023",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:006",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:004",
+          "ok": true,
+          "fast": true
+        },
+        {
+          "cardId": "toeic1-p7:046",
+          "ok": true
+        },
+        {
+          "cardId": "toeic1-p7:108",
+          "ok": true
+        },
+        {
+          "cardId": "toeic1-p7:149",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:074",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:150",
+          "ok": true
+        },
+        {
+          "cardId": "toeic1-p7:119",
+          "ok": false
+        },
+        {
+          "cardId": "toeic1-p7:129",
+          "ok": true,
+          "fast": true
         }
       ]
     }
