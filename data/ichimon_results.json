@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-02T05:10:16.440Z",
+  "exportedAt": "2026-12-02T07:53:40.465Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9217,6 +9217,11 @@
     "kenpo:53-4": {
       "d": "kenpo_enshu",
       "t": 1795227476881,
+      "on": true
+    },
+    "gijutsu-mid:006": {
+      "d": "gijutsu_chukan",
+      "t": 1796198004951,
       "on": true
     }
   }
