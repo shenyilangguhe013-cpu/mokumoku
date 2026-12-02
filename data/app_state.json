@@ -315,12 +315,17 @@
     "filter": "fast5",
     "group": "",
     "src": ""
+   },
+   "gijutsu_chukan": {
+    "filter": "all",
+    "group": "",
+    "src": ""
    }
   },
-  "deckId": "toeic1readvocab",
+  "deckId": "gijutsu_chukan",
   "order": "shuffle",
   "limit": "",
-  "at": 1796091148068
+  "at": 1796187534801
  },
- "updatedAt": "2026-12-02T04:58:50.442Z"
+ "updatedAt": "2026-12-02T05:16:24.762Z"
 }
