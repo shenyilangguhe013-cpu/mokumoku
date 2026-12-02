@@ -376,6 +376,7 @@
   .mt-wrong{color:var(--danger); font-size:15px;}
   .mt-row-btns{display:flex; gap:8px;} .mt-row-btns .btn{flex:1; min-height:44px;}
   .ic-bmrow{margin:2px 0 8px;} .ic-bm{padding:6px 12px; font-size:14px; border-radius:20px; border:1px solid var(--line); background:var(--bg); color:var(--sub);} .ic-bm.on{background:#fff4cc; border-color:#e0b100; color:#8a6500; font-weight:700;}
+  .ic-pg-h{margin:16px 0 6px; font-size:15px; font-weight:700;} .ic-pg-top{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;} .ic-pg-top .btn{flex:1 1 auto;} .ic-pgitem{margin:6px 0; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg);} .ic-pgitem summary{cursor:pointer; line-height:1.7; font-weight:600;} .ic-pgitem .ic-ans{margin-top:8px;} .ic-pgitem .ic-bm{margin-top:8px;}
   .ic-bmitem{margin:6px 0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:var(--bg);} .ic-bmitem summary{cursor:pointer; line-height:1.6;}
   .ic-topbar{display:flex; align-items:center; gap:10px; margin:0 0 10px;} .ic-topbar .ic-result{flex:1; margin:0;} .ic-topbar .btn{flex:0 0 auto; min-width:96px; min-height:48px;}
   .ic-sheet-wrap.view-hidden{display:none !important;}
@@ -2690,7 +2691,7 @@
   window.addEventListener("resize", mmSchedule);
   function switchTab(tab){
     if(currentTab === "kokusai" && tab !== "kokusai") flushSyncs();   // 復習の途中で国際タブを離れるときは、たまった結果を保存する
-    const icLeaveRef = tab === "ichimon" && typeof icView !== "undefined" && icView === "ref";   // まとめ表の途中で一問一答タブを押したら、デッキ選択にもどる
+    const icLeaveRef = tab === "ichimon" && typeof icView !== "undefined" && (icView === "ref" || icView === "page");   // まとめ表の途中で一問一答タブを押したら、デッキ選択にもどる
     if(icLeaveRef){ icView = "menu"; }
     currentTab = tab;
     document.querySelectorAll("section.tab").forEach(s=>{ s.classList.toggle("active", s.dataset.tab===tab); if(s.dataset.tab !== tab && s.classList.contains("editing")){ s.classList.remove("editing"); layGrips(s, false); } });
@@ -6521,7 +6522,7 @@
   let icLoadState = "loading"; // loading | ok | error
   let icTab = "deck";          // deck | mt (一問一答タブの上の切替)
   try{ const v = localStorage.getItem("mokumoku_ic_tab"); if(v === "mt" || v === "toeic") icTab = v; }catch(e){}
-  let icView = "menu";         // menu | quiz | result | history | ref
+  let icView = "menu";         // menu | quiz | result | history | ref | page
   const icRefCache = {};
   let icRefFrom = "menu", icRefDeckId = "";
   let icSel = { deckId: "", filter: "all", order: "shuffle", group: "", src: "", limit: "" };   // limit: "" = 全部 / "20" = 20枚だけ(ランダム)
@@ -7543,6 +7544,7 @@
     else if(icView === "history") el.innerHTML = icHistoryHtml();
     else if(icView === "ref") el.innerHTML = icDeckRefHtml();
     else if(icView === "bm") el.innerHTML = icBmHtml();
+    else if(icView === "page") el.innerHTML = icPageHtml();
     else el.innerHTML = icMenuHtml();
   }
 
@@ -7566,6 +7568,23 @@
     }).join("")).join("");
     return `<h2>★ ブックマーク</h2><button type="button" class="btn ghost" data-ic-menu="1">← デッキ選択へ</button>
       ${total ? `<div class="chip-row" style="margin:8px 0;">${chips}</div>${body}` : `<p class="config-note" style="margin-top:10px;">まだありません。出題中に「☆ ブックマーク」を押すと、ここからいつでも見直せます。</p>`}`;
+  }
+  // layout:"page" のデッキ: カードを1枚ずつ出さず、1ページに全部ならべる(問題を押すと答えが開く)
+  function icPageHtml(){
+    const deck = icDeck(icSel.deckId);
+    if(!deck){ icView = "menu"; return icMenuHtml(); }
+    const cards = icPool();
+    const groups = Array.from(new Set(cards.map(c => c.group || "")));
+    const body = groups.map(g => `${g ? `<div class="ic-pg-h">${esc(g)}</div>` : ""}` + cards.filter(c => (c.group || "") === g).map(c => {
+      const on = icBmOn(c.id);
+      return `<details class="ic-pgitem"><summary>${icText(c.q)}</summary>
+        <div class="ic-ans">${icText(c.a)}</div>${icRefHtml(c)}
+        <button type="button" class="ic-bm ${on ? "on" : ""}" data-ic-bm="${esc(c.id)}">${on ? "★ ブックマーク済み" : "☆ ブックマーク"}</button></details>`;
+    }).join("")).join("");
+    return `<h2>${esc(deck.title)}</h2>
+      <div class="ic-pg-top"><button type="button" class="btn ghost" data-ic-pageall="1">すべて開く</button><button type="button" class="btn ghost" data-ic-pageall="0">すべて閉じる</button><button type="button" class="btn ghost" data-ic-menu="1">← デッキ選択へ</button></div>
+      <p class="config-note">${cards.length}枚。問題を押すと答えが開きます。</p>${body}
+      <button type="button" class="btn primary block" data-ic-menu="1" style="margin-top:12px;">デッキ選択にもどる</button>`;
   }
   function icDeckRefHtml(){
     const deck = icDeck(icRefDeckId || icSel.deckId);
@@ -7608,7 +7627,7 @@
         <div class="ic-start-sum">選択中：<b>${esc(deck ? deck.title : "（なし）")}</b></div>
         ${deck && deck.ref ? `<button type="button" class="btn ghost block" data-ic-ref="1" style="margin-bottom:6px;">まとめ表を見る</button>` : ""}
         <button type="button" class="btn ghost block" data-ic-bmview="1" style="margin-bottom:6px;">★ ブックマークを見る（${icBmIds().length}）</button>
-        <button type="button" class="btn primary block" data-ic-start="1" data-ic-count="${pool.length}" ${pool.length ? "" : "disabled"}>${pool.length ? `② はじめる` : "出題できるカードがありません"}</button>
+        ${deck && deck.layout === "page" ? `<button type="button" class="btn primary block" data-ic-page="1" ${poolSize ? "" : "disabled"}>${poolSize ? "② 1ページで見る（" + poolSize + "枚）" : "表示できるカードがありません"}</button>` : `<button type="button" class="btn primary block" data-ic-start="1" data-ic-count="${pool.length}" ${pool.length ? "" : "disabled"}>${pool.length ? `② はじめる` : "出題できるカードがありません"}</button>`}
       </div>
       <div class="ic-opts">
         <div class="ic-opts-title">出題の設定（必要なときだけ）</div>
@@ -7798,6 +7817,8 @@
       else if(d.icOrder){ icSel.order = d.icOrder; renderIchimon(); }
       else if(d.icLimit !== undefined){ icSel.limit = d.icLimit; renderIchimon(); }
       else if(d.icStart){ icStart(); }
+      else if(d.icPage){ icView = "page"; renderIchimon(); window.scrollTo(0, 0); }
+      else if(d.icPageall !== undefined){ el.querySelectorAll("details.ic-pgitem").forEach(x => { x.open = d.icPageall === "1"; }); }
       else if(d.icRef){ icOpenRef(); }
       else if(d.icRefback){ icView = icRefFrom === "result" && icLastSessionId ? "result" : "menu"; renderIchimon(); window.scrollTo(0, 0); }
       else if(d.icSync){ icPull(true, true).then(() => icPush(true)); }
@@ -7806,7 +7827,7 @@
       else if(d.icMenu){ icView = "menu"; renderIchimon(); }
       else if(d.icBmview){ icView = "bm"; renderIchimon(); window.scrollTo(0, 0); }
       else if(d.icBmdeck !== undefined){ icBmDeck = d.icBmdeck; renderIchimon(); }
-      else if(d.icBm){ const dk = icView === "quiz" && icRun ? icRun.deckId : (Object.keys(icCards).find(k => icCards[k].some(c => c.id === d.icBm)) || ""); icBmToggle(dk, d.icBm); if(icView === "bm"){ const y = window.scrollY; renderIchimon(); window.scrollTo(0, y); } else renderIchimon(); }
+      else if(d.icBm){ const dk = icView === "quiz" && icRun ? icRun.deckId : (Object.keys(icCards).find(k => icCards[k].some(c => c.id === d.icBm)) || ""); const bmOnNow = icBmToggle(dk, d.icBm); if(icView === "page"){ t.classList.toggle("on", bmOnNow); t.textContent = bmOnNow ? "★ ブックマーク済み" : "☆ ブックマーク"; } else if(icView === "bm"){ const y = window.scrollY; renderIchimon(); window.scrollTo(0, y); } else renderIchimon(); }
       else if(d.icOx !== undefined){ icAnswer(d.icOx === "1"); }
       else if(d.icNext){ icNext(); }
       else if(d.icReveal){ if(!icRun.revealed) icRun.fastNow = (Date.now() - (icRun.shownMs || 0)) <= IC_FAST_MS; icRun.revealed = true; renderIchimon(); }

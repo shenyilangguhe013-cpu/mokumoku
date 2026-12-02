@@ -83,6 +83,7 @@
    "id": "gijutsu_chukan",
    "title": "技術経営論 中間テスト対策",
    "type": "flash",
+   "layout": "page",
    "file": "data/ichimon/ichimon_gijutsu_chukan.json",
    "count": 53
   }
