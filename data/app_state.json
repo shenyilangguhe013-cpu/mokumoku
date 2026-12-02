@@ -317,7 +317,7 @@
     "src": ""
    },
    "gijutsu_chukan": {
-    "filter": "bm",
+    "filter": "all",
     "group": "",
     "src": ""
    }
@@ -325,7 +325,7 @@
   "deckId": "gijutsu_chukan",
   "order": "shuffle",
   "limit": "",
-  "at": 1796198221653
+  "at": 1796198264920
  },
- "updatedAt": "2026-12-02T07:57:16.677Z"
+ "updatedAt": "2026-12-02T07:58:00.361Z"
 }
