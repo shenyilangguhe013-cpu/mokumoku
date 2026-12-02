@@ -5010,7 +5010,7 @@
         ${scChart(all, scChartSel)}</div>
       ${toMockSummaryHtml() ? `<div class="card"><h2>TOEIC 模試の結果</h2>${toMockSummaryHtml()}</div>` : ""}
       <div class="card"><h2>TOEIC Part別の正答率の推移（Listening＋Reading）</h2>${toGrowthHtml([1, 2, 3, 4, 5, 6, 7])}</div>
-      ${toHist && toHist.scores && toHist.scores.length ? `<div class="card"><h2>TOEIC 公式スコア（IP）の推移</h2>${toHistHtml()}</div>` : ""}
+      ${toHist && toHist.scores && toHist.scores.length ? `<div class="card"><h2>TOEIC 公式スコア（IP・公開）の推移</h2>${toHistHtml()}</div>` : ""}
       <div class="card"><h2>弱点と次の一手</h2>${weak}${thin.length ? `<div class="sc-note">データ不足（5問未満）：${thin.map(esc).join("・")}</div>` : ""}</div>
       <div class="card"><h2>通し・専門の記録</h2>${hist || `<div class="sc-note">まだありません。</div>`}</div>`;
     renderEnshu();
