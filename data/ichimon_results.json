@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-01T02:19:41.931Z",
+  "exportedAt": "2026-12-02T05:10:16.440Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9162,6 +9162,43 @@
           "cardId": "toeic1-p7:129",
           "ok": true,
           "fast": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796188215352_hkvxnt",
+      "date": "2026-12-02",
+      "deckId": "gijutsu_chukan",
+      "deckTitle": "技術経営論 中間テスト対策",
+      "minutes": 11,
+      "rows": [
+        {
+          "cardId": "gijutsu-mid:010",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:016",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:034",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:018",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:041",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:005",
+          "ok": false
+        },
+        {
+          "cardId": "gijutsu-mid:025",
+          "ok": false
         }
       ]
     }
