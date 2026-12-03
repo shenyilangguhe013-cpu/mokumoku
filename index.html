@@ -8080,7 +8080,7 @@
       var b = load(B.key), row = document.createElement("div");
       row.style.cssText = "margin:8px 0;padding-top:8px;border-top:1px solid var(--line,#ddd)";
       row.innerHTML = '<b>' + B.label + '</b>'
-        + '<p class="config-note">' + (b ? ('取り込み済み：' + b.problems.length + '問。' + B.use + 'で使います。') : '未取り込み。問題ファイル（' + B.file + '）を1回選ぶと、この端末だけに保存されます。公開ページには載りません。') + '</p>'
+        + '<p class="config-note">' + (b ? ('取り込み済み：' + b.problems.length + '問。' + B.use + 'で使います。' + (function(){ var f0 = b.problems[0]; if(!f0) return ''; var t = String(f0.stem || '').replace(/\s+/g, ' ').slice(0, 26).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); return '<br>先頭は問' + f0.no + '：「' + t + '…」（科目が違う中身なら、入れ直してください）'; })()) : '未取り込み。問題ファイル（' + B.file + '）を1回選ぶと、この端末だけに保存されます。公開ページには載りません。') + '</p>'
         + '<div class="mt-row-btns"><button class="btn pdfbtn" type="button">' + (b ? 'PDFを入れ直す' : '完成テキストのPDFを選ぶ') + '</button><button class="btn ghost jsonbtn" type="button">問題ファイル(JSON)</button></div>'
         + '<input class="pdfin" type="file" style="display:none"><input class="jsonin" type="file" style="display:none"><p class="config-note msg"></p>';
       var f = row.querySelector(".jsonin"), pk = row.querySelector(".jsonbtn"), msg = row.querySelector(".msg");
