@@ -43,8 +43,8 @@ R.pair=function(p){var s=section(p),g=el("div","pair");[["l",p.left],["r",p.righ
 R.links=function(p){var s=section(p);var d=el("div","chipr");p.items.forEach(function(x){var b=el("span",null,(x.n?"第"+x.n+"回　":"")+x.label);if(x.n)b.onclick=function(){post({type:"openBrief",n:x.n,from:N})};d.appendChild(b)});s.appendChild(d)};
 R.html=function(p){var s=section(p);s.appendChild(el("div",null,p.html))};
 
-function parseExp(e){if(!e)return null;var L=String(e).split("\n"),r={},cur=0,tail=[],ZK="１２３４５";
-  L.forEach(function(l){var m=/^\s*([１-５])\s*(.*)$/.exec(l);if(m&&ZK.indexOf(m[1])===+m[1].charCodeAt(0)-65297){cur=ZK.indexOf(m[1])+1;r[cur]=m[2].replace(/^(妥当でない|妥当である|妥当|誤り|正しい)\s*/,"")}
+function parseExp(e){if(!e)return null;var L=String(e).split("\n"),r={m:{}},cur=0,tail=[],ZK="１２３４５";
+  L.forEach(function(l){var m=/^\s*([１-５])\s*(.*)$/.exec(l);if(m&&ZK.indexOf(m[1])===+m[1].charCodeAt(0)-65297){cur=ZK.indexOf(m[1])+1;var mk=/^(妥当でない|妥当である|妥当|誤り|正しい)/.exec(m[2]);if(mk)r.m[cur]=!(mk[1]==="妥当でない"||mk[1]==="誤り");r[cur]=m[2].replace(/^(妥当でない|妥当である|妥当|誤り|正しい)\s*/,"")}
     else if(/^\s*以上より/.test(l)){cur=-1;tail.push(l.trim())}else if(cur>0&&l.trim())r[cur]+="\n"+l.trim();else if(cur===-1&&l.trim())tail.push(l.trim())});
   for(var i=1;i<=5;i++)if(!r[i])return null;r.tail=tail.join("\n");return r}
 /* これで完成の問題: 問題文はこの端末の localStorage(kanzen_bank_v1)にだけある。ここ(公開ファイル)には問題番号しか書かない。 */
@@ -80,6 +80,49 @@ R.kanzen=function(p){var s=section(p),box=el("div","kzbox"),nums=p.items||[],has
   window.addEventListener("message",function(e){var m=e.data;if(m&&m.type==="kanzen-bank")build(m.problems||null,m.res||{},m.pages||null)});
   post({type:"kanzen-get"});
   setTimeout(function(){if(has)return;var bank=null,res={};try{var o=JSON.parse(LS.get("kanzen_bank_v1")||"null");if(o&&o.problems)bank=o.problems}catch(e){}try{res=JSON.parse(LS.get("kanzen_res_v1")||"{}")||{}}catch(e){}build(bank,res)},1800)};
+
+/* 選択肢1つずつの○×(これで完成)。問題文・選択肢はこの端末の取り込み分から引く。ここ(公開ファイル)には「問題番号・選択肢番号」だけを書く */
+var KZB=null,KZW=[];
+function kzGet(cb){if(KZB){cb(KZB);return}KZW.push(cb);if(KZW.length>1)return;
+  function fin(bank,res,pages){if(KZB)return;KZB={bank:bank,res:res||{},pages:pages||null};KZW.splice(0).forEach(function(f){f(KZB)})}
+  window.addEventListener("message",function(e){var m=e.data;if(m&&m.type==="kanzen-bank")fin(m.problems||null,m.res||{},m.pages||null)});
+  post({type:"kanzen-get"});
+  setTimeout(function(){if(KZB)return;var bank=null;try{var o=JSON.parse(LS.get("kanzen_bank_v1")||"null");if(o&&o.problems)bank=o.problems}catch(e){}fin(bank,{},null)},1800)}
+R.kopt=function(p){var s=section(p),box=el("div","kzbox"),items=p.items||[],KL=["１","２","３","４","５"];s.appendChild(box);
+  box.appendChild(el("p","cap","問題を読み込み中…"));
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function tbLink(pg,label){return '<a href="#" class="tb" data-p="'+(+pg)+'">'+label+'</a>'}
+  var PG=null;
+  function tbl(no,j){var P=PG&&PG.pages&&PG.pages[no];if(!P)return"";var h="",r=P[j],sc=P.sec;
+    if(r&&r.pp&&r.pp.length)h=r.pp.map(function(x){return tbLink(x.p,"p."+(+x.p)+(x.t?"（"+esc(x.t)+"）":""))}).join("　")+(r.k==="near"?" ※近い箇所":r.k==="est"?" ※自動推定":"");
+    else if(sc)h=tbLink(sc.p,"節「"+esc(sc.name)+"」p."+(+sc.p));
+    return h?'<div class="tbl">📖 教科書 '+h+'</div>':""}
+  box.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tb");if(!a||!PG)return;e.preventDefault();post({type:"openUrl",url:PG.pdf+"#page="+((+a.getAttribute("data-p"))+(+PG.offset||0))})});
+  function truth(q,k,po){if(po&&po.m&&po.m[k]!==undefined)return po.m[k];
+    var tail=String(q.stem).replace(/\s+/g,"").slice(-70),neg=/(誤っ|妥当でな|適切でな|適当でな|正しくな|当てはまらな|あてはまらな|誤り|ないもの)/.test(tail);return (k===q.ans)!==neg}
+  function build(st){PG=st.pages;box.innerHTML="";var by={};(st.bank||[]).forEach(function(q){by[q.no]=q});
+    if(!st.bank){box.appendChild(el("p","cap","問題がこの端末に入っていません。国際タブの「これで完成」カードで問題ファイルを取り込むと、ここで解けます。"));
+      box.appendChild(el("div","kc","出る選択肢：これで完成 "+items.map(function(x){return"問題"+x.no+"の"+KL[x.k-1]}).join("・")));return}
+    var res={};try{res=JSON.parse(LS.get("kanzen_opt_res_v1")||"{}")||{}}catch(e){}
+    items.forEach(function(it,i){var q=by[it.no],k=+it.k;
+      if(!q||!q.options||!q.options[k-1]){box.appendChild(el("p","cap","問題"+it.no+"の選択肢"+KL[k-1]+"が見つかりません。"));return}
+      var po=parseExp(q.exp),split=!/組合せ|組み合わせ|空欄/.test(String(q.stem));
+      var w=el("div","kzw kzo");w.appendChild(el("div","qk","これで完成　問題"+it.no+"　選択肢"+KL[k-1]+(q.topic?"　"+esc(q.topic):"")));
+      if(!split){w.appendChild(el("div","qt","問"+(i+1)+"　この問題は組合せ・空欄の形式で、選択肢だけでは○×を決められません。"));
+        w.appendChild(el("div","kzst",String(q.options[k-1]).replace(/\n/g,"<br>")));w.appendChild(el("div","cap","完成テキストの問題"+it.no+"を、冊子かミニテストで解いてください。"));box.appendChild(w);return}
+      w.appendChild(el("div","qt","問"+(i+1)+"　次の文は、正しい？　誤り？"));
+      w.appendChild(el("div","kzst",String(q.options[k-1]).replace(/\n/g,"<br>")));
+      var det=el("details",null,"<summary>もとの問題文を見る</summary>"+String(q.stem).replace(/\n/g,"<br>"));w.appendChild(det);
+      var vd=el("div","vd");vd.style.display="none";var key=it.no+":"+k,tr=truth(q,k,po);
+      var bt=el("button","opt","正しい"),bf=el("button","opt","誤り");bt.type=bf.type="button";w.appendChild(bt);w.appendChild(bf);w.appendChild(vd);
+      function paint(picked,silent){var ok=picked===tr;bt.classList.remove("ok","ng");bf.classList.remove("ok","ng");(tr?bt:bf).classList.add("ok");if(!ok)(picked?bt:bf).classList.add("ng");
+        vd.style.display="block";vd.innerHTML=(ok?'<b class="o">正解</b>':'<b class="x">不正解</b>')+"　この文は<b>"+(tr?"正しい":"誤り")+"</b>です";
+        var ex=po&&po[k]?String(po[k]).replace(/\n/g,"<br>"):"";if(ex||true){vd.appendChild(el("div","oex "+(tr?"ok":"ng"),"<b>"+(tr?"○ 正しい選択肢":"✕ 誤りの選択肢")+"</b>"+ex+tbl(it.no,String(k))))}
+        var r=el("button","retry","もう一度");r.type="button";r.onclick=function(){bt.classList.remove("ok","ng");bf.classList.remove("ok","ng");vd.style.display="none";vd.innerHTML="";delete res[key];LS.set("kanzen_opt_res_v1",JSON.stringify(res))};vd.appendChild(r);
+        if(!silent){res[key]={picked:picked,ok:ok,at:new Date().toISOString()};LS.set("kanzen_opt_res_v1",JSON.stringify(res));post({type:"kanzenOpt",issue:N,no:it.no,k:k,picked:picked,ok:ok})}}
+      bt.onclick=function(){paint(true,false)};bf.onclick=function(){paint(false,false)};
+      box.appendChild(w);if(res[key]&&res[key].picked!==undefined)paint(!!res[key].picked,true)})}
+  kzGet(build)};
 var QS=[];
 function quiz(p,retry){var s=section(p),g=el("div","g2");s.appendChild(g);p.items.forEach(function(q,i){var box=el("div","qw");box.dataset.qid=q.qid;box.dataset.ans=LET[q.a];
   if(q.kind||retry)box.appendChild(el("div","qk",retry?("第"+q.issue+"回の問題（前に間違えた）"):q.kind));

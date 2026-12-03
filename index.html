@@ -8143,7 +8143,7 @@
           return renderFigs(pages.doc, B.id, r.problems, function(d, t){ msg.textContent = "図を保存中… " + d + "/" + t; }).then(function(n){
             try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}
             render();
-            var m2 = document.querySelectorAll("#kanzen-list .msg")[BANKS.indexOf(B)]; if(m2) m2.textContent = probs.length + "問を読み取りました。図つきの問題：" + n + "問。" + (r.bad.length ? "読み取れなかった問題：" + r.bad.join("・") + "番（表や図が中心の問題など）。" : "");
+            var m2 = document.querySelectorAll("#kanzen-list .msg")[BANKS.indexOf(B) + 1]; if(m2) m2.textContent = probs.length + "問を読み取りました。図つきの問題：" + n + "問。" + (r.bad.length ? "読み取れなかった問題：" + r.bad.join("・") + "番（表や図が中心の問題など）。" : "");
           });
         }).catch(function(err){ msg.textContent = "読み取れませんでした：" + err.message; });
       };

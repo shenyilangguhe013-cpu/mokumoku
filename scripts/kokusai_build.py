@@ -109,6 +109,17 @@ def build(spec, write):
     for p in spec["parts"]:
         if p["type"] == "retry":
             p["items"] = retry_items(n, used, qmap, int(p.get("max", 2)))
+    # 選択肢1つずつの○×(これで完成)：問題番号 no と選択肢番号 k だけを持つ
+    seen_opt = set()
+    for p in spec["parts"]:
+        if p["type"] != "kopt":
+            continue
+        for it in p.get("items", []):
+            if not (isinstance(it.get("no"), int) and isinstance(it.get("k"), int) and 1 <= it["k"] <= 5) or set(it) - {"no", "k"}:
+                errs.append("kopt の items は {no:整数, k:1〜5} だけ: " + str(it)); continue
+            if (it["no"], it["k"]) in seen_opt:
+                errs.append("kopt の選択肢が重複: %s-%s" % (it["no"], it["k"]))
+            seen_opt.add((it["no"], it["k"]))
     # 知識マップ
     mine = []
     for p in spec["parts"]:
@@ -169,6 +180,10 @@ def main():
     its = [x for x in idx["items"] if x["n"] != n] + [{"n": n, "date": today, "theme": spec["theme"], "file": fn}]
     its.sort(key=lambda x: -x["n"]); idx["items"] = its; idx["updated"] = today
     dump(os.path.join(BR, "index.json"), idx)
+    # 選択肢つきの出題の記録(kopt_assigned.json)：同じ選択肢を何度も出さないための台帳
+    ka = load(os.path.join(BR, "kopt_assigned.json"), {"assigned": {}})
+    ka["assigned"][str(n)] = [[it["no"], it["k"]] for p in spec["parts"] if p["type"] == "kopt" for it in p.get("items", [])]
+    dump(os.path.join(BR, "kopt_assigned.json"), ka)
     print("OK", fn, "questions+%d" % len(new_q), "nodes+%d" % len(mine), "errs=%d" % len(errs))
 
 
