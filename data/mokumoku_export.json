@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-03T02:26:30.610Z",
+  "exportedAt": "2026-12-03T07:58:06.910Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,20 +1064,6 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
-      "reviewTags": []
-    },
-    {
-      "id": "r_task_2026-11-10_task1",
-      "date": "2026-11-10",
-      "type": "qualification",
-      "plannedMinutes": 120,
-      "actualMinutes": 120,
-      "note": "憲法 講義1コマ（約2時間）",
-      "subject": "憲法",
-      "startedAt": "2026-11-10T03:00:00.000Z",
-      "endedAt": "2026-11-10T05:00:00.000Z",
-      "completedNatural": true,
-      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -2674,6 +2660,20 @@
       "reviewTags": []
     },
     {
+      "id": "r_1795530934226_gz49nf",
+      "date": "2026-11-24",
+      "type": "qualification",
+      "plannedMinutes": 60,
+      "actualMinutes": 60,
+      "note": "",
+      "subject": "ニュース見方が分かる講義",
+      "startedAt": "2026-11-24T04:00:00.000Z",
+      "endedAt": "2026-11-24T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
       "id": "r_1795526425003_dh3u7g",
       "date": "2026-11-24",
       "type": "qualification",
@@ -2685,6 +2685,20 @@
       "endedAt": "2026-11-24T13:20:25.003Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1796091580986_w54p33",
+      "date": "2026-12-01",
+      "type": "qualification",
+      "plannedMinutes": 7,
+      "actualMinutes": 7,
+      "note": "一問一答 TOEIC第1回模試 Reading 語彙",
+      "subject": "一問一答",
+      "startedAt": "2026-12-01T03:00:00.000Z",
+      "endedAt": "2026-12-01T03:07:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -2716,6 +2730,20 @@
       "reviewTags": []
     },
     {
+      "id": "r_ic_ic_1796188215352_hkvxnt",
+      "date": "2026-12-02",
+      "type": "qualification",
+      "plannedMinutes": 11,
+      "actualMinutes": 11,
+      "note": "一問一答 技術経営論 中間テスト対策",
+      "subject": "一問一答",
+      "startedAt": "2026-12-02T03:00:00.000Z",
+      "endedAt": "2026-12-02T03:11:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
       "id": "r_mt_mt_1796264788465_6he352",
       "date": "2026-12-03",
       "type": "qualification",
@@ -2727,6 +2755,20 @@
       "endedAt": "2026-12-03T03:39:00.000Z",
       "completedNatural": true,
       "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1796284686870_vmbcpt",
+      "date": "2026-12-03",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "",
+      "subject": "憲法",
+      "startedAt": "2026-12-03T03:00:00.000Z",
+      "endedAt": "2026-12-03T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
       "reviewTags": []
     }
   ]
