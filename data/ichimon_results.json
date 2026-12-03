@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-02T08:01:05.564Z",
+  "exportedAt": "2026-12-03T04:29:33.392Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9199,6 +9199,97 @@
         {
           "cardId": "gijutsu-mid:025",
           "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796271945389_pm2c6x",
+      "date": "2026-12-03",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:19",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796271954917_zgs4sv",
+      "date": "2026-12-03",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:20",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796271962503_cip7ha",
+      "date": "2026-12-03",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:3",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796271980544_to403k",
+      "date": "2026-12-03",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:5",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796271994249_45d6k6",
+      "date": "2026-12-03",
+      "deckId": "kiso_jiji",
+      "deckTitle": "基礎能力 時事 一問一答（10/4本試験・26春模試）",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kiso:26春Ⅰ-25-5",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796272125376_bz76qi",
+      "date": "2026-12-03",
+      "deckId": "kiso_jiji",
+      "deckTitle": "基礎能力 時事 一問一答（10/4本試験・26春模試）",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kiso:26春Ⅰ-26-5",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796272172061_cb9o7i",
+      "date": "2026-12-03",
+      "deckId": "kiso_jiji",
+      "deckTitle": "基礎能力 時事 一問一答（10/4本試験・26春模試）",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kiso:Ⅰ-28-1",
+          "ok": true
         }
       ]
     }
