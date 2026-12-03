@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-02T10:25:44.819Z",
+  "exportedAt": "2026-12-03T02:26:28.513Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -1320,6 +1320,43 @@
           "field": "憲法",
           "ok": false,
           "p": 4
+        }
+      ]
+    },
+    {
+      "id": "mt_1796264788465_6he352",
+      "date": "2026-12-03",
+      "name": "解き直し",
+      "testId": "20261203_kaitoshi_suuteki",
+      "minutes": 39,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "数的処理",
+          "field": "数的処理",
+          "ok": false,
+          "p": 4
+        },
+        {
+          "q": 2,
+          "subject": "数的処理",
+          "field": "数的処理",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "数的処理",
+          "field": "数的処理",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 5,
+          "subject": "数的処理",
+          "field": "数的処理",
+          "ok": false,
+          "p": 3
         }
       ]
     }
