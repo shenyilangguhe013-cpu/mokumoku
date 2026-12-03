@@ -3326,6 +3326,7 @@
         <details class="kk-rv-exp"><summary>解説を見る</summary>${kkExpHtml(q, p)}</details>` : ""}`;
     kkReviewFit(el, (q.q + Object.values(q.opts).join("")).length, !!p);
   }
+  function kzPg(q){ if(!q || (!q.pp && !q.ap)) return ""; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>`; }
   function kzFig(q){ return q && q.fig ? `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>` : ""; }
   // ミニテスト(問題つき)の復習1問。選択肢のある問題は選んで答え、ない問題は答えを見て「覚えた／まだ」で判定する
   function rvRenderMt(el, head, nextBtn, it){
@@ -3338,7 +3339,7 @@
     if(pickable){
       body = opts.map((o, i) => { const n = i + 1;
         return `<button type="button" class="kk-opt${answered ? (n === ansNo ? " ok" : (n === p ? " ng" : "")) : ""}" ${answered ? "disabled" : ""} data-action="kk-review-mtpick" data-v="${n}"><b>${n}</b> ${icText(o)}</button>`; }).join("")
-        + (answered ? `<div class="kk-rv-bar"><span class="kk-rv-res">${r ? `<b class="kk-ok">正解 ${ansNo}</b>` : `<b class="kk-ng">不正解</b>　正解は <b class="kk-ok">${ansNo}</b>`}</span>${nextBtn}</div>${q.explain ? `<details class="kk-rv-exp"><summary>解説を見る</summary><div class="mt-optx ok">${icText(q.explain)}</div></details>` : ""}` : "");
+        + (answered ? `<div class="kk-rv-bar"><span class="kk-rv-res">${r ? `<b class="kk-ok">正解 ${ansNo}</b>` : `<b class="kk-ng">不正解</b>　正解は <b class="kk-ok">${ansNo}</b>`}</span>${nextBtn}</div>${q.explain ? `<details class="kk-rv-exp"><summary>解説を見る</summary><div class="mt-optx ok">${icText(q.explain)}</div>${kzPg(q)}</details>` : ""}` : "");
     } else {
       body = answered
         ? `<div class="kk-rv-bar"><span class="kk-rv-res"><b class="${r ? "kk-ok" : "kk-ng"}">${r ? "覚えた" : "まだ"}</b></span>${nextBtn}</div><div class="kk-explain"><div class="kk-answer-box"><span class="kk-ab-label">答え</span><b class="kk-ok">${icText(mtAnswerText(q))}</b></div></div>${q.explain ? `<details class="kk-rv-exp"><summary>解説を見る</summary><div class="mt-optx ok">${icText(q.explain)}</div></details>` : ""}`
@@ -6047,7 +6048,7 @@
               if(q.stem) return q;
               const p = byNo[q.kz];
               if(!p) return Object.assign({}, q, { stem: "【この端末に「これで完成」の問題が未取り込みです】「データ」画面で問題ファイルを選ぶと、ここに問" + q.kz + "が表示されます。", options: [], answer: "", explain: "" });
-              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "" });
+              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
             });
           }
           return { id: String(m.id), date: j.date || m.date || "", name: j.name || m.name || "", title: j.title || m.title || String(m.id), questions: qs, videos: vids };
@@ -6169,7 +6170,7 @@
       }
       return `<div style="border-top:1px solid var(--line); padding:10px 0;">
         <div class="kk-meta"><b style="color:var(${good ? "--ok,#1a8f4a" : "--danger"});">${good ? "○ 正解" : "× 不正解"}</b>　第${esc(q.q)}問${(q.subject || q.field) ? "　" + esc([q.subject, q.field].filter(Boolean).join("／")) : ""}</div>
-        <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${body}${mtVideoHtml(t, q)}</div>`;
+        <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${body}${kzPg(q)}${mtVideoHtml(t, q)}</div>`;
     }).join("");
     return head + `<p style="margin:8px 0 2px;"><b>${esc(t.date)}　${esc(t.name)}　${esc(t.title)}</b></p>
       <p class="config-note">最新の採点（${esc(a.date)}）：${nOk}/${done.length}問 正解（${done.length ? Math.round(nOk / done.length * 100) : 0}%）${nNg ? "　×が" + nNg + "問" : ""}。解き直しはしません。正誤と解説を見るだけの画面です。</p>
@@ -6245,8 +6246,8 @@
         <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${opts}
         ${pickable ? (pk !== undefined ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>${pk === mtAnswerNo(q) ? "正解" : "不正解"}　</b><b>正解は ${mtAnswerNo(q)} 番</b></div>
           ${q.explain ? `<button type="button" class="btn ghost block mt-expbtn" data-mt-exp="${esc(q.q)}">${mtTake.exp && mtTake.exp[q.q] ? "解説を閉じる" : "解説を見る"}</button>` : ""}
-          ${mtTake.exp && mtTake.exp[q.q] ? (sp.per ? (sp.post ? `<div class="mt-optx post">${icText(sp.post)}</div>` : "") : `<div class="mt-optx ok">${icText(q.explain)}</div>`) : ""}${mtVideoHtml(t, q)}` : "")
-        : (shown ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>正解 ${icText(mtAnswerText(q))}</b>${q.explain ? "<br>" + icText(q.explain) : ""}</div>${mtVideoHtml(t, q)}` : "")}
+          ${mtTake.exp && mtTake.exp[q.q] ? (sp.per ? (sp.post ? `<div class="mt-optx post">${icText(sp.post)}</div>` : "") : `<div class="mt-optx ok">${icText(q.explain)}</div>`) + kzPg(q) : ""}${mtVideoHtml(t, q)}` : "")
+        : (shown ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>正解 ${icText(mtAnswerText(q))}</b>${q.explain ? "<br>" + icText(q.explain) : ""}${shown ? kzPg(q) : ""}</div>${mtVideoHtml(t, q)}` : "")}
         <div style="display:flex; gap:6px; align-items:center;">
           ${pickable ? (pk !== undefined ? `<button type="button" class="chip sm" data-mt-repick="${esc(q.q)}">選び直す</button>` : "") : `<button type="button" class="chip sm" data-mt-show="${esc(q.q)}">${shown ? "答えを隠す" : "答えを見る"}</button>
           <button type="button" class="chip sm ${m === true ? "selected" : ""}" data-mt-tk="${esc(q.q)}" data-v="1" aria-pressed="${m === true}">○</button>
@@ -8009,6 +8010,7 @@
       if(m){ cur = mlab + "|" + m; kind = hasAns ? "a" : "p"; if(!blocks[cur]){ blocks[cur] = { p: [], a: [], ans: "", title: "", lab: mlab, n: m }; order.push(cur); } }
       if(!cur) return;
       var B = blocks[cur];
+      if(L.pno){ var isA = hasAns || kind === "a", key = isA ? "ap" : "pp"; B[key] = B[key] || []; if(B[key].indexOf(L.pno) < 0) B[key].push(L.pno); }
       if(!(hasAns || kind === "a") && L.pg){ B.pg = B.pg || []; if(B.pg.indexOf(L.pg) < 0) B.pg.push(L.pg); if(L.optFrac != null) (B.opt = B.opt || {})[L.pg] = L.optFrac; }
       if(hasAns && ans) B.ans = ans;
       var lines = L.filter(function(s){ return !JUNK.test(s) && !/^問題\s*[０-９0-9]*/.test(s) && !/^正解/.test(s) && !/^国家.{1,3}種\s*平成/.test(s) && !/^(令和|平成)\s*[０-９0-9]+\s*年/.test(s); });
@@ -8039,6 +8041,7 @@
       for(var z = 0; z < A.length; z++){ var s = A[z]; var lb = /^([１-５])\s*([○×])?\s*$/.exec(s); if(lb){ exp += (exp ? "\n" : "") + lb[1] + " " + (lb[2] ? lb[2] + " " : ""); } else if(/^[○×]$/.test(s)){ exp += s + " "; } else exp += s; }
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
       var pr = { no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
+      if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
       if(B.pg && /図|グラフ|地図|下の表|次の表|表のよう|別表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
       out.push(pr);
     });
@@ -8049,6 +8052,7 @@
       var pages = [], p = Promise.resolve();
       for(var n = 1; n <= doc.numPages; n++){ (function(n){ p = p.then(function(){ return doc.getPage(n).then(function(pg){ var H = pg.view[3] - pg.view[1]; return pg.getTextContent().then(function(tc){
         var L = pageLines(tc); L.pg = n;
+        for(var z = 0; z < L.length; z++){ var mm = /^-\s*([0-9０-９]+)\s*-$/.exec(L[z]); if(mm){ L.pno = num(mm[1]); break; } }
         for(var i = 0; i < tc.items.length; i++){ var it = tc.items[i], t = it.str.replace(/\s+$/, ""); if((t === "１" || /^１[ 　]/.test(it.str)) && it.transform[4] < 110 && it.transform[5] < H * 0.8){ L.optFrac = Math.max(0.1, (H - it.transform[5] - 14) / H); break; } }
         pages.push(L); }); }); }); })(n); }
       return p.then(function(){ pages.doc = doc; return pages; });
