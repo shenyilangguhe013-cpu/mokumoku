@@ -2720,6 +2720,23 @@
   let KK_BASE = KK_SRCS[kkSrc].base, KK_CACHE_PREFIX = KK_SRCS[kkSrc].cache;
   const KQ_STORAGE = "kokusai_quiz_v1";
   const KQ_PATH = "data/kokusai_quiz_export.json";
+  // 国際関係ブリーフを教科書の章の順に組み直した版(18本)。これより古い既読・ブックマーク・続きの位置・正誤の記録は引き継がない(番号が別の回を指すため)
+  const KK_EPOCH = { kokusai: "2026-12-04" };
+  const KQ_EPOCH = KK_EPOCH.kokusai;
+  (function kkMigrate(){
+    try{
+      const FLAG = "mokumoku_kk_epoch_kokusai";
+      if(localStorage.getItem(FLAG) === KK_EPOCH.kokusai) return;
+      const MAP = {72:1,65:2,73:3,66:4,67:5,62:6,70:7,74:8,64:9,60:10,68:11,63:12,76:13,71:14,61:15,75:16,54:17,69:18};   // 旧い番号→新しい番号(残した回だけ)
+      ["kokusai_read_v1","kokusai_bookmarks_v1","kokusai_last_v1"].forEach(k=>localStorage.removeItem(k));
+      const rm = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf("mokumoku_kokusai_v1_") === 0) rm.push(k); } rm.forEach(k=>localStorage.removeItem(k));
+      try{ const m = JSON.parse(localStorage.getItem("mokumoku_state_meta_v1") || "{}") || {}; if(m.bm) delete m.bm.kokusai; localStorage.setItem("mokumoku_state_meta_v1", JSON.stringify(m)); }catch(e){}
+      let a = []; try{ a = JSON.parse(localStorage.getItem("kokusai_quiz_v1") || "[]"); }catch(e){}
+      const out = []; (Array.isArray(a) ? a : []).forEach(x=>{ const m = x && /^(\d+)-(q\d+)$/.exec(x.qid || ""); if(m && MAP[+m[1]]) out.push(Object.assign({}, x, { qid: MAP[+m[1]] + "-" + m[2], issue: MAP[+m[1]] })); });
+      localStorage.setItem("kokusai_quiz_v1", JSON.stringify(out));
+      localStorage.setItem(FLAG, KK_EPOCH.kokusai);
+    }catch(e){}
+  })();
   let kkIndex = null;           // {updated, items}
   let kkIndexState = "loading"; // loading | loaded | error
   let kkQuestions = null;       // {updated, items}
@@ -2859,7 +2876,7 @@
   }
   async function kqPutOnce(token, sha, attempts){
     const body = { message: `もくもく部屋: 国際関係ブリーフの正誤記録更新 ${dateKey(new Date())}`,
-      content: utf8ToBase64(JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), attempts }, null, 2)),
+      content: utf8ToBase64(JSON.stringify({ version: 1, epoch: KQ_EPOCH, exportedAt: new Date().toISOString(), attempts }, null, 2)),
       branch: GITHUB_SYNC.branch };
     if(sha) body.sha = sha;
     let res;
@@ -2885,7 +2902,7 @@
           if(!sha || i > 0){ // 初回で手元にshaが無い時、または競合した時は、GitHub側を読み直して統合する
             if(i > 0) await new Promise(r=>setTimeout(r, 700 * i));
             const remote = await getGithubJsonFile(KQ_PATH, token);
-            attempts = kqMerge((remote && remote.attempts) || [], attempts);
+            attempts = kqMerge((remote && remote.epoch === KQ_EPOCH && remote.attempts) || [], attempts);
             kqSave(attempts);
             sha = await getGithubSha(KQ_PATH, token);
           }
@@ -2907,7 +2924,7 @@
     syncSet("kq", "saving", kqPull);
     try{
       const remote = await getGithubJsonFile(KQ_PATH, requireGithubToken());
-      if(remote && Array.isArray(remote.attempts)){ kqSave(kqMerge(remote.attempts, kqLoad())); kkRenderView(); }
+      if(remote && remote.epoch === KQ_EPOCH && Array.isArray(remote.attempts)){ kqSave(kqMerge(remote.attempts, kqLoad())); kkRenderView(); }
       syncSet("kq", "ok");
     }catch(e){ syncSet("kq", "error", kqPull); }
   }
@@ -3022,7 +3039,7 @@
       return;
     }
     const bm = new Set(kkBmLoad()), read = new Set(kkReadLoad());
-    const items = kkIndex.items.slice().sort((a,b)=>(b.n||0)-(a.n||0))
+    const items = kkIndex.items.slice().sort((a,b)=> kkSrc === "kokusai" ? (a.n||0)-(b.n||0) : (b.n||0)-(a.n||0))
       .filter(it=>!kkBmOnly || bm.has(Number(it.n)))
       .filter(it=>!kkUnreadOnly || (!it.missing && !read.has(Number(it.n))));
     const last = kkLastLoad();
@@ -3041,7 +3058,7 @@
         <button type="button" class="chip sm${kkBmOnly ? " selected" : ""}" data-action="kk-bm-filter">★ ブックマークだけ(${bm.size})</button>
         <button type="button" class="chip sm${kkUnreadOnly ? " selected" : ""}" data-action="kk-unread-filter">未読だけ</button>
       </div>
-      <div class="kk-section">${esc(KK_SRCS[kkSrc].label)}ブリーフ 各回の一覧（新しい順・タップで開く）</div>
+      <div class="kk-section">${esc(KK_SRCS[kkSrc].label)}ブリーフ 各回の一覧（${kkSrc === "kokusai" ? "教科書の章の順" : "新しい順"}・タップで開く）</div>
       ${!items.length ? `<p class="config-note">${kkBmOnly ? "ブックマークした回はまだありません。各回の ☆ を押すと追加できます。" : "該当する回はありません。"}</p>` : ""}
       <div class="kk-list">${items.map(it=> it.missing
         ? `<div class="kk-item missing"><div class="kk-meta">第${esc(it.n)}回 / ${esc(it.date || "-")}<span class="kk-badge">欠番</span></div><div class="kk-theme">${esc(it.theme || "")}</div></div>`
@@ -5581,21 +5598,22 @@
   // 純粋な統合: この端末(snap)と、GitHub上のファイル(remote)から、①書き戻す内容(out)と ②この端末に反映する内容(local)を作る
   function stateMerge(snap, remote){
     remote = remote || {};
-    const out = { version: 1, bm: {}, read: {}, last: {}, exam: null, checks: {}, ic: null };
+    const out = { version: 1, epoch: KK_EPOCH, bm: {}, read: {}, last: {}, exam: null, checks: {}, ic: null };
     const local = { bm: {}, read: {}, last: {}, exam: null, checks: {}, ic: null };
     Object.keys(KK_SRCS).forEach(src => {
       // ブックマーク: 1件ずつ、新しい更新が勝つ(同時刻なら、付いている方)
-      const L = snap.bm[src] || {}, R = (remote.bm && remote.bm[src]) || {}, merged = {};
+      const rem = (src in KK_EPOCH && !(remote.epoch && remote.epoch[src] === KK_EPOCH[src])) ? {} : remote;   // 組み直す前の版の記録は、取り込まない
+      const L = snap.bm[src] || {}, R = (rem.bm && rem.bm[src]) || {}, merged = {};
       new Set([...Object.keys(L), ...Object.keys(R)]).forEach(n => {
         const l = L[n], r = R[n];
         merged[n] = !r ? l : !l ? r : r.at > l.at ? r : r.at < l.at ? l : { on: l.on || r.on, at: l.at };
       });
       out.bm[src] = merged; local.bm[src] = merged;
       // 既読: 足し合わせ
-      const rd = Array.from(new Set([...(snap.read[src] || []), ...((remote.read && remote.read[src]) || []).map(Number)])).sort((a, b) => a - b);
+      const rd = Array.from(new Set([...(snap.read[src] || []), ...((rem.read && rem.read[src]) || []).map(Number)])).sort((a, b) => a - b);
       out.read[src] = rd; local.read[src] = rd;
       // 続きから読む位置: 新しい方
-      const l = snap.last[src], r = remote.last && remote.last[src];
+      const l = snap.last[src], r = rem.last && rem.last[src];
       const w = !r ? l : !l ? r : (Date.parse(r.at) || 0) > (Date.parse(l.at) || 0) ? r : l;
       if(w){ out.last[src] = w; local.last[src] = w; }
     });

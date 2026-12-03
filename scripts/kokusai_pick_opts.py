@@ -23,7 +23,7 @@ else:
     raise SystemExit("--section か --pages を指定")
 pages = J("kanzen_pages.json")["pages"]
 done = {tuple(x) for v in J("kopt_assigned.json", {"assigned": {}})["assigned"].values() for x in v}
-whole = {int(x) for v in J("kanzen_assigned.json", {"assigned": {}})["assigned"].values() for x in v}
+whole = set()   # kanzen_assigned.json は組み直しで廃止(kopt_assigned.jsonが正)
 rows = []
 for no, P in pages.items():
     for k in "12345":
