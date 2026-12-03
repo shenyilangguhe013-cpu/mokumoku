@@ -100,3 +100,9 @@ details.dt{border:1px solid var(--line);border-radius:12px;margin:8px 0}details.
 .tbl{margin-top:6px;font-size:.9em}.tbl a.tb{color:#2455c9;text-decoration:underline;text-underline-offset:2px}
 
 .kzst{margin:6px 0 8px;padding:9px 12px;border-left:4px solid var(--blue);background:var(--card);border-radius:0 10px 10px 0;line-height:1.75;font-weight:600}.kzo .tbl{margin-top:4px}
+
+.kzgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.kzgrid>.kzw{margin:0}.kzgrid>.cap,.kzgrid>.kc,.kzgrid>p{grid-column:1/-1}
+@media(max-width:340px){.kzgrid{grid-template-columns:1fr}}
+.kzo .qt{font-size:.95em}.kzo .kzst{font-size:.92em;padding:7px 9px}.kzo button.opt{padding:8px 10px}
+button.kzback{display:block;width:100%;text-align:left;font:inherit;font-size:12px;color:var(--blue);background:none;border:0;border-bottom:1px dashed var(--line);padding:2px 0 6px;margin:0 0 6px;cursor:pointer}
+button.kzret{position:fixed;right:14px;bottom:18px;z-index:50;font:inherit;font-weight:700;color:#fff;background:var(--blue);border:0;border-radius:22px;padding:11px 18px;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer}

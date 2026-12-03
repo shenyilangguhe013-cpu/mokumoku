@@ -1,5 +1,6 @@
 # 【選択肢つき確認の置き方】{"type":"kopt","title":"ここまでの確認","cap":"文を読んで、正しいか誤りかを選ぶ","items":[{"no":問題番号,"k":選択肢番号},…]} を、
 #   その知識を説明した部品(map・traps・compare など)の直後に、1〜3個ずつ置く。問題文・選択肢の文章は書かない(番号だけ)。
+#   本文に戻れるように、見直し先の部品に "id"（例 map・cmp・traps）を付け、kopt に "back":"<id>"、items に必要なら "node":"<地図のノードid>"（item ごとに "back" も可）を付ける。2列で表示される。
 #   候補は python3 scripts/kokusai_pick_opts.py --section <番号> / --pages a-b で出す(教科書ページとの対応から)。
 # 第57回の spec を作る例（python3 example_57.py > spec.json）。他の回もこの形で作る。
 import json

@@ -115,11 +115,21 @@ def build(spec, write):
         if p["type"] != "kopt":
             continue
         for it in p.get("items", []):
-            if not (isinstance(it.get("no"), int) and isinstance(it.get("k"), int) and 1 <= it["k"] <= 5) or set(it) - {"no", "k"}:
+            if not (isinstance(it.get("no"), int) and isinstance(it.get("k"), int) and 1 <= it["k"] <= 5) or set(it) - {"no", "k", "back", "node"}:
                 errs.append("kopt の items は {no:整数, k:1〜5} だけ: " + str(it)); continue
             if (it["no"], it["k"]) in seen_opt:
                 errs.append("kopt の選択肢が重複: %s-%s" % (it["no"], it["k"]))
             seen_opt.add((it["no"], it["k"]))
+    # kopt の「本文を見直す」リンク先(back)と、地図のノード(node)が実在するか
+    pid = {p.get("id"): p for p in spec["parts"] if p.get("id")}
+    for p in spec["parts"]:
+        if p["type"] != "kopt":
+            continue
+        for tgt, node in [(p.get("back"), None)] + [(it.get("back") or p.get("back"), it.get("node")) for it in p.get("items", [])]:
+            if tgt and tgt not in pid:
+                errs.append("kopt の back が部品の id にない: " + str(tgt))
+            elif node and not any(nd["id"] == node for nd in pid[tgt].get("nodes", [])):
+                errs.append("kopt の node が地図にない: %s/%s" % (tgt, node))
     # 知識マップ
     mine = []
     for p in spec["parts"]:

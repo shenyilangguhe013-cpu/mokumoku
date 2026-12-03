@@ -7,8 +7,8 @@ var root=document.getElementById("app"),secNo=0,LET=["ア","イ","ウ","エ"];
 root.appendChild(el("div","top","国際関係｜第"+N+"回｜"+D.date));
 root.appendChild(el("h1",null,D.theme+(D.minutes?'<span class="min">約'+D.minutes+'分</span>':"")));
 if(D.subtitle)root.appendChild(el("p","sub",D.subtitle));
-function section(p){var s=el("section");if(p.title){secNo++;s.appendChild(el("h2",null,"<i>"+secNo+"</i>"+p.title))}if(p.cap)s.appendChild(el("p","cap",p.cap));root.appendChild(s);return s}
-var R={};
+function section(p){var s=el("section");if(p.id)s.id="k-"+p.id;SEC[p.id||""]=p;if(p.title){secNo++;s.appendChild(el("h2",null,"<i>"+secNo+"</i>"+p.title))}if(p.cap)s.appendChild(el("p","cap",p.cap));root.appendChild(s);return s}
+var R={},SEC={};
 R.goals=function(p){var s=section(p),prog=el("div","prog"),gg=el("div","g2");s.appendChild(prog);s.appendChild(gg);var key="kok_goal_"+N,st={};try{st=JSON.parse(LS.get(key)||"{}")}catch(e){}
   function upd(){var n=0;p.items.forEach(function(_,i){if(st[i]==="ok")n++});prog.textContent="言えた "+n+" / "+p.items.length}
   p.items.forEach(function(g,i){var d=el("div","goal");var q=el("button","gq",'<span class="gn">'+(i+1)+'</span><span class="gt">'+g.q+'</span><span class="gs"></span>');
@@ -21,6 +21,7 @@ R.map=function(p){var s=section(p),L=p.lanes,nodes=p.nodes,map=el("div","map");
   map.style.gridTemplateColumns="44px repeat("+L.length+",minmax(0,1fr))";if(L.length>4)map.style.fontSize="11px";
   var from={},btns={};nodes.forEach(function(n){(n.to||[]).forEach(function(t){(from[t]=from[t]||[]).push(n.id)})});
   var byId={};nodes.forEach(function(n){byId[n.id]=n});
+  window.KMAP=window.KMAP||{};window.KMAP[p.id||"map"]=function(id){if(byId[id])sel(id,false)};
   map.appendChild(el("div"));L.forEach(function(l,i){map.appendChild(el("div","lh c"+(i%6),l))});
   p.rows.forEach(function(r,ri){map.appendChild(el("div","yr",r));L.forEach(function(l,li){var n=null;nodes.forEach(function(x){if(x.r===ri&&x.l===li)n=x});
     if(!n){map.appendChild(el("div"));return}var b=el("button","nd c"+(li%6),"<b>"+n.t+"</b>");btns[n.id]=b;map.appendChild(b);b.onclick=function(){sel(n.id)}})});
@@ -88,7 +89,7 @@ function kzGet(cb){if(KZB){cb(KZB);return}KZW.push(cb);if(KZW.length>1)return;
   window.addEventListener("message",function(e){var m=e.data;if(m&&m.type==="kanzen-bank")fin(m.problems||null,m.res||{},m.pages||null)});
   post({type:"kanzen-get"});
   setTimeout(function(){if(KZB)return;var bank=null;try{var o=JSON.parse(LS.get("kanzen_bank_v1")||"null");if(o&&o.problems)bank=o.problems}catch(e){}fin(bank,{},null)},1800)}
-R.kopt=function(p){var s=section(p),box=el("div","kzbox"),items=p.items||[],KL=["１","２","３","４","５"];s.appendChild(box);
+R.kopt=function(p){var s=section(p),box=el("div","kzbox kzgrid"),items=p.items||[],KL=["１","２","３","４","５"];s.appendChild(box);
   box.appendChild(el("p","cap","問題を読み込み中…"));
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function tbLink(pg,label){return '<a href="#" class="tb" data-p="'+(+pg)+'">'+label+'</a>'}
@@ -111,6 +112,11 @@ R.kopt=function(p){var s=section(p),box=el("div","kzbox"),items=p.items||[],KL=[
       if(!split){w.appendChild(el("div","qt","問"+(i+1)+"　この問題は組合せ・空欄の形式で、選択肢だけでは○×を決められません。"));
         w.appendChild(el("div","kzst",String(q.options[k-1]).replace(/\n/g,"<br>")));w.appendChild(el("div","cap","完成テキストの問題"+it.no+"を、冊子かミニテストで解いてください。"));box.appendChild(w);return}
       w.appendChild(el("div","qt","問"+(i+1)+"　次の文は、正しい？　誤り？"));
+      var bk=it.back||p.back,bs=bk&&SEC[bk];
+      if(bs){var nm=it.node&&(bs.nodes||[]).filter(function(x){return x.id===it.node})[0],lb=el("button","kzback","↑ 本文を見直す："+String(bs.title||"").replace(/<[^>]*>/g,"")+(nm?"「"+nm.t.replace(/<[^>]*>/g,"")+"」":""));lb.type="button";
+        (function(w,bk,node){lb.onclick=function(){var t=document.getElementById("k-"+bk);if(!t)return;t.scrollIntoView({behavior:"smooth",block:"start"});if(node&&window.KMAP&&window.KMAP[bk])setTimeout(function(){window.KMAP[bk](node)},350);
+          var old=document.getElementById("kzret");if(old)old.remove();var r=el("button","kzret","↓ 問題にもどる");r.id="kzret";r.type="button";r.onclick=function(){w.scrollIntoView({behavior:"smooth",block:"center"});r.remove()};document.body.appendChild(r)}})(w,bk,it.node);
+        w.appendChild(lb)}
       w.appendChild(el("div","kzst",String(q.options[k-1]).replace(/\n/g,"<br>")));
       var det=el("details",null,"<summary>もとの問題文を見る</summary>"+String(q.stem).replace(/\n/g,"<br>"));w.appendChild(det);
       var vd=el("div","vd");vd.style.display="none";var key=it.no+":"+k,tr=truth(q,k,po);
