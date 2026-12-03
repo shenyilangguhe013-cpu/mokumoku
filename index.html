@@ -3326,6 +3326,7 @@
         <details class="kk-rv-exp"><summary>解説を見る</summary>${kkExpHtml(q, p)}</details>` : ""}`;
     kkReviewFit(el, (q.q + Object.values(q.opts).join("")).length, !!p);
   }
+  function kzFig(q){ return q && q.fig ? `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>` : ""; }
   // ミニテスト(問題つき)の復習1問。選択肢のある問題は選んで答え、ない問題は答えを見て「覚えた／まだ」で判定する
   function rvRenderMt(el, head, nextBtn, it){
     const f = rvMtFind(it.id);
@@ -3345,7 +3346,7 @@
           ? `<div class="kk-explain"><div class="kk-answer-box"><span class="kk-ab-label">答え</span><b class="kk-ok">${icText(mtAnswerText(q))}</b></div></div><div class="kk-btns"><button type="button" class="kk-opt" data-action="kk-review-mtself" data-v="1">覚えた</button><button type="button" class="kk-opt" data-action="kk-review-mtself" data-v="0">まだ</button></div>`
           : `<button type="button" class="btn ghost" data-action="kk-review-reveal">答えを見る</button>`);
     }
-    el.innerHTML = head + meta + `<div class="kk-q">${icText(q.stem)}</div>` + body;
+    el.innerHTML = head + meta + `<div class="kk-q">${icText(q.stem)}</div>` + kzFig(q) + body;
     kkReviewFit(el, String(q.stem).length + opts.join("").length, answered);
   }
   function kkReviewMtPick(n){
@@ -6046,7 +6047,7 @@
               if(q.stem) return q;
               const p = byNo[q.kz];
               if(!p) return Object.assign({}, q, { stem: "【この端末に「これで完成」の問題が未取り込みです】「データ」画面で問題ファイルを選ぶと、ここに問" + q.kz + "が表示されます。", options: [], answer: "", explain: "" });
-              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "" });
+              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "" });
             });
           }
           return { id: String(m.id), date: j.date || m.date || "", name: j.name || m.name || "", title: j.title || m.title || String(m.id), questions: qs, videos: vids };
@@ -6168,7 +6169,7 @@
       }
       return `<div style="border-top:1px solid var(--line); padding:10px 0;">
         <div class="kk-meta"><b style="color:var(${good ? "--ok,#1a8f4a" : "--danger"});">${good ? "○ 正解" : "× 不正解"}</b>　第${esc(q.q)}問${(q.subject || q.field) ? "　" + esc([q.subject, q.field].filter(Boolean).join("／")) : ""}</div>
-        <div class="mt-stem">${icText(q.stem)}</div>${body}${mtVideoHtml(t, q)}</div>`;
+        <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${body}${mtVideoHtml(t, q)}</div>`;
     }).join("");
     return head + `<p style="margin:8px 0 2px;"><b>${esc(t.date)}　${esc(t.name)}　${esc(t.title)}</b></p>
       <p class="config-note">最新の採点（${esc(a.date)}）：${nOk}/${done.length}問 正解（${done.length ? Math.round(nOk / done.length * 100) : 0}%）${nNg ? "　×が" + nNg + "問" : ""}。解き直しはしません。正誤と解説を見るだけの画面です。</p>
@@ -6241,7 +6242,7 @@
         : "";
       return `<div style="border-top:1px solid var(--line); padding:10px 0;">
         <div class="kk-meta">第${esc(q.q)}問${(q.subject || q.field) ? "　" + esc([q.subject, q.field].filter(Boolean).join("／")) : ""}${prevWrong.includes(q.q) ? "　<b style=\"color:var(--danger);\">前回×</b>" : ""}</div>
-        <div class="mt-stem">${icText(q.stem)}</div>${opts}
+        <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${opts}
         ${pickable ? (pk !== undefined ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>${pk === mtAnswerNo(q) ? "正解" : "不正解"}　</b><b>正解は ${mtAnswerNo(q)} 番</b></div>
           ${q.explain ? `<button type="button" class="btn ghost block mt-expbtn" data-mt-exp="${esc(q.q)}">${mtTake.exp && mtTake.exp[q.q] ? "解説を閉じる" : "解説を見る"}</button>` : ""}
           ${mtTake.exp && mtTake.exp[q.q] ? (sp.per ? (sp.post ? `<div class="mt-optx post">${icText(sp.post)}</div>` : "") : `<div class="mt-optx ok">${icText(q.explain)}</div>`) : ""}${mtVideoHtml(t, q)}` : "")
@@ -8008,6 +8009,7 @@
       if(m){ cur = mlab + "|" + m; kind = hasAns ? "a" : "p"; if(!blocks[cur]){ blocks[cur] = { p: [], a: [], ans: "", title: "", lab: mlab, n: m }; order.push(cur); } }
       if(!cur) return;
       var B = blocks[cur];
+      if(!(hasAns || kind === "a") && L.pg){ B.pg = B.pg || []; if(B.pg.indexOf(L.pg) < 0) B.pg.push(L.pg); if(L.optFrac != null) (B.opt = B.opt || {})[L.pg] = L.optFrac; }
       if(hasAns && ans) B.ans = ans;
       var lines = L.filter(function(s){ return !JUNK.test(s) && !/^問題\s*[０-９0-9]*/.test(s) && !/^正解/.test(s) && !/^国家.{1,3}種\s*平成/.test(s) && !/^(令和|平成)\s*[０-９0-9]+\s*年/.test(s); });
       if(hasAns || kind === "a"){
@@ -8036,17 +8038,55 @@
       var exp = "", A = B.a;
       for(var z = 0; z < A.length; z++){ var s = A[z]; var lb = /^([１-５])\s*([○×])?\s*$/.exec(s); if(lb){ exp += (exp ? "\n" : "") + lb[1] + " " + (lb[2] ? lb[2] + " " : ""); } else if(/^[○×]$/.test(s)){ exp += s + " "; } else exp += s; }
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
-      out.push({ no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() });
+      var pr = { no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
+      if(B.pg && /図|グラフ|地図|下の表|次の表|表のよう|別表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
+      out.push(pr);
     });
     return { problems: out, bad: bad };
   }
   function readPdf(file){
     return loadLib().then(function(){ return file.arrayBuffer(); }).then(function(buf){ return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function(doc){
       var pages = [], p = Promise.resolve();
-      for(var n = 1; n <= doc.numPages; n++){ (function(n){ p = p.then(function(){ return doc.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ pages.push(pageLines(tc)); }); }); })(n); }
-      return p.then(function(){ return pages; });
+      for(var n = 1; n <= doc.numPages; n++){ (function(n){ p = p.then(function(){ return doc.getPage(n).then(function(pg){ var H = pg.view[3] - pg.view[1]; return pg.getTextContent().then(function(tc){
+        var L = pageLines(tc); L.pg = n;
+        for(var i = 0; i < tc.items.length; i++){ var it = tc.items[i], t = it.str.replace(/\s+$/, ""); if((t === "１" || /^１[ 　]/.test(it.str)) && it.transform[4] < 110 && it.transform[5] < H * 0.8){ L.optFrac = Math.max(0.1, (H - it.transform[5] - 14) / H); break; } }
+        pages.push(L); }); }); }); })(n); }
+      return p.then(function(){ pages.doc = doc; return pages; });
     });
   }
+  /* 図：図のある問題のページを画像にして、この端末のIndexedDBにだけ保存する(公開しない) */
+  var FDB = "mokumoku_kanzen_fig", FST = "figs";
+  function fdb(){ return new Promise(function(res, rej){ var r = indexedDB.open(FDB, 1); r.onupgradeneeded = function(){ r.result.createObjectStore(FST); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function figClear(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var tx = d.transaction(FST, "readwrite"), st = tx.objectStore(FST), rq = st.openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0) c.delete(); c.continue(); } }; tx.oncomplete = function(){ res(); }; tx.onerror = function(){ res(); }; }); }); }
+  function figPut(key, imgs){ return fdb().then(function(d){ return new Promise(function(res, rej){ var tx = d.transaction(FST, "readwrite"); tx.objectStore(FST).put(imgs, key); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; }); }); }
+  window.kanzenFigGet = function(key){ return fdb().then(function(d){ return new Promise(function(res){ var rq = d.transaction(FST).objectStore(FST).get(key); rq.onsuccess = function(){ res(rq.result || null); }; rq.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); };
+  function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
+  function renderFigs(doc, bankId, problems, onProg){
+    var list = problems.filter(function(q){ return q.fig && q.fig.length; }), cache = {}, p = figClear(bankId), done = 0;
+    function pageImg(n, cut){ var k = n + "|" + (cut == null ? "" : cut.toFixed(3)); if(cache[k]) return Promise.resolve(cache[k]);
+      return doc.getPage(n).then(function(pg){ var vp = pg.getViewport({ scale: 2 }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+        return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){
+          var y0 = Math.round(vp.height * 0.115), y1 = Math.round(vp.height * (cut != null ? cut : 0.93)); if(y1 - y0 < 40) y1 = Math.round(vp.height * 0.93);
+          var c2 = document.createElement("canvas"); c2.width = vp.width; c2.height = y1 - y0; var cx = c2.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c2.width, c2.height); cx.drawImage(cv, 0, y0, vp.width, y1 - y0, 0, 0, vp.width, y1 - y0);
+          return (cache[k] = c2.toDataURL("image/jpeg", 0.72)); }); }); }
+    list.forEach(function(q){ p = p.then(function(){ var imgs = [], q2 = Promise.resolve();
+      q.fig.forEach(function(n){ q2 = q2.then(function(){ var c = q.figOpt && q.figOpt[n] != null ? q.figOpt[n] : null; return pageImg(n, c).then(function(u){ imgs.push(u); }); }); });
+      return q2.then(function(){ return figPut(bankId + ":" + q.no, imgs); }).then(function(){ done++; if(onProg) onProg(done, list.length); }); }); });
+    return p.then(function(){ return list.length; });
+  }
+  /* 問題画面の .kzfig に図を差し込む(ミニテスト・復習などの再描画にも追従) */
+  (function(){
+    function hydrate(root){
+      var els = (root.querySelectorAll ? root.querySelectorAll(".kzfig:not([data-done])") : []);
+      Array.prototype.forEach.call(els, function(e){ e.setAttribute("data-done", "1"); window.kanzenFigGet(e.getAttribute("data-kzfig")).then(function(imgs){
+        if(!imgs || !imgs.length) return;
+        e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">図：タップで拡大</div>';
+        e.onclick = function(ev){ var t = ev.target; if(!t || t.tagName !== "IMG") return; var o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);overflow:auto;-webkit-overflow-scrolling:touch"; o.innerHTML = '<img src="' + t.src + '" style="width:200%;max-width:none;background:#fff">'; o.onclick = function(){ o.remove(); }; document.body.appendChild(o); };
+      }); });
+    }
+    function start(){ hydrate(document); new MutationObserver(function(ms){ ms.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, function(n){ if(n.nodeType === 1) hydrate(n); }); }); }).observe(document.body, { childList: true, subtree: true }); }
+    if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  })();
   function render(){
     var el = document.getElementById("kanzen-card"); if(!el) return;
     el.innerHTML = '<h3 style="margin:0 0 6px">「これで完成」問題（この端末だけ）</h3><div id="kanzen-list"></div>';
@@ -8080,7 +8120,7 @@
       var b = load(B.key), row = document.createElement("div");
       row.style.cssText = "margin:8px 0;padding-top:8px;border-top:1px solid var(--line,#ddd)";
       row.innerHTML = '<b>' + B.label + '</b>'
-        + '<p class="config-note">' + (b ? ('取り込み済み：' + b.problems.length + '問。' + B.use + 'で使います。' + (function(){ var f0 = b.problems[0]; if(!f0) return ''; var t = String(f0.stem || '').replace(/\s+/g, ' ').slice(0, 26).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); return '<br>先頭は問' + f0.no + '：「' + t + '…」（科目が違う中身なら、入れ直してください）'; })()) : '未取り込み。問題ファイル（' + B.file + '）を1回選ぶと、この端末だけに保存されます。公開ページには載りません。') + '</p>'
+        + '<p class="config-note">' + (b ? ('取り込み済み：' + b.problems.length + '問。' + B.use + 'で使います。' + (function(){ var f0 = b.problems[0]; if(!f0) return ''; var t = String(f0.stem || '').replace(/\s+/g, ' ').slice(0, 26).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); return '<br>先頭は問' + f0.no + '：「' + t + '…」（科目が違う中身なら、入れ直してください）'; })() + '<br><span class="figinfo" data-bank="' + B.id + '" data-n="' + b.problems.filter(function(q){ return q.fig; }).length + '"></span>') : '未取り込み。問題ファイル（' + B.file + '）を1回選ぶと、この端末だけに保存されます。公開ページには載りません。') + '</p>'
         + '<div class="mt-row-btns"><button class="btn pdfbtn" type="button">' + (b ? 'PDFを入れ直す' : '完成テキストのPDFを選ぶ') + '</button><button class="btn ghost jsonbtn" type="button">問題ファイル(JSON)</button></div>'
         + '<input class="pdfin" type="file" style="display:none"><input class="jsonin" type="file" style="display:none"><p class="config-note msg"></p>';
       var f = row.querySelector(".jsonin"), pk = row.querySelector(".jsonbtn"), msg = row.querySelector(".msg");
@@ -8091,10 +8131,16 @@
         readPdf(file).then(function(pages){
           var r = parseKanzen(pages);
           if(!r.problems.length) throw new Error("問題を読み取れませんでした");
-          localStorage.setItem(B.key, JSON.stringify({ version: 1, title: B.label, count: r.problems.length, problems: r.problems }));
+          var probs = r.problems.map(function(q){ var o = {}; for(var k in q){ if(k !== "figOpt") o[k] = q[k]; } o.fig = !!(q.fig && q.fig.length); return o; });
+          localStorage.setItem(B.key, JSON.stringify({ version: 1, title: B.label, count: probs.length, problems: probs }));
           try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}
-          render();
-          var m2 = document.querySelectorAll("#kanzen-list .msg")[BANKS.indexOf(B)]; if(m2) m2.textContent = r.problems.length + "問を読み取りました。" + (r.bad.length ? "読み取れなかった問題：" + r.bad.join("・") + "番（表や図が中心の問題など）。" : "");
+          var nf = r.problems.filter(function(q){ return q.fig && q.fig.length; }).length;
+          msg.textContent = probs.length + "問を読み取りました。図のある" + nf + "問の図を保存しています…";
+          return renderFigs(pages.doc, B.id, r.problems, function(d, t){ msg.textContent = "図を保存中… " + d + "/" + t; }).then(function(n){
+            try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}
+            render();
+            var m2 = document.querySelectorAll("#kanzen-list .msg")[BANKS.indexOf(B)]; if(m2) m2.textContent = probs.length + "問を読み取りました。図つきの問題：" + n + "問。" + (r.bad.length ? "読み取れなかった問題：" + r.bad.join("・") + "番（表や図が中心の問題など）。" : "");
+          });
         }).catch(function(err){ msg.textContent = "読み取れませんでした：" + err.message; });
       };
       pk.onclick = function(){ f.click(); };
@@ -8117,6 +8163,7 @@
         r.readAsText(file);
       };
       box.appendChild(row);
+      var fi = row.querySelector(".figinfo"); if(fi){ var need = Number(fi.getAttribute("data-n")); figCount(B.id).then(function(c){ fi.textContent = need ? (c >= need ? "図：" + c + "問ぶん保存済み" : "図つきの問題が" + need + "問ありますが、図は" + c + "問ぶんだけです。PDFを入れ直すと図も保存されます。") : "図つきの問題：なし"; }); }
     });
   }
   window.kanzenParse = parseKanzen; window.kanzenReadPages = readPdf;
