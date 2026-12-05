@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-03T04:29:33.392Z",
+  "exportedAt": "2026-12-05T12:06:42.286Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9289,6 +9289,171 @@
       "rows": [
         {
           "cardId": "kiso:Ⅰ-28-1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796472399773_lsaye4",
+      "date": "2026-12-05",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 演習(伊藤塾)",
+      "minutes": 25,
+      "rows": [
+        {
+          "cardId": "kokusai:56-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:56-3",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:54-2",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:56-5",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:60-5",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:50-4",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:51-5",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:57-4",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:60-4",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:51-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:52-1",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:60-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:60-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:51-4",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:52-3",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:59-1",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:58-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:55-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:51-1",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:57-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:53-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:59-5",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:61-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:57-5",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:59-3",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:57-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:51-3",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:50-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:52-5",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:61-1",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:61-5",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:54-1",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:53-4",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:52-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:59-2",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:50-3",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:55-3",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:58-3",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:55-5",
           "ok": true
         }
       ]
