@@ -2758,6 +2758,8 @@
   let KK_LAST = KK_SRCS[kkSrc].last, KK_READ = KK_SRCS[kkSrc].read;
   let kkUnreadOnly = false;
   function kkLastLoad(){ try{ const o = JSON.parse(localStorage.getItem(KK_LAST) || "null"); return o && Number.isFinite(Number(o.n)) ? o : null; }catch(e){ return null; } }
+  function kkPosLoad(n){ try{ const o = JSON.parse(localStorage.getItem(KK_LAST + "_pos") || "{}"); return o && o[n] ? o[n] : null; }catch(e){ return null; } }
+  function kkPosSave(n, y, pct){ try{ const o = JSON.parse(localStorage.getItem(KK_LAST + "_pos") || "{}") || {}; o[n] = { y: y, pct: pct }; localStorage.setItem(KK_LAST + "_pos", JSON.stringify(o)); }catch(e){} }
   function kkLastSave(o){ try{ localStorage.setItem(KK_LAST, JSON.stringify(o)); }catch(e){} }
   function kkReadLoad(){ try{ const a = JSON.parse(localStorage.getItem(KK_READ) || "[]"); return Array.isArray(a) ? a.map(Number) : []; }catch(e){ return []; } }
   function kkMarkRead(n){
@@ -2809,7 +2811,7 @@
   // 本文(iframe)に差し込む小さなスクリプト: スクロール位置の通知と復元、語の強調(検索から開いたとき)
   const KK_HEAD_JS = "<script>(function(){var t=null;function post(m){try{parent.postMessage(m,'*')}catch(e){}}"
     + "function se(){return document.scrollingElement||document.documentElement}"
-    + "addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var e=se();post({type:'kk-scroll',y:e.scrollTop,max:e.scrollHeight-innerHeight})},250)},{passive:true});"
+    + "addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var e=se();post({type:'kk-scroll',y:e.scrollTop,max:e.scrollHeight-innerHeight})},120)},{passive:true});"
     + "function find(term){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),a=[],n,lo=term.toLowerCase();"
     + "while(n=w.nextNode()){var p=n.parentNode;if(p&&/^(SCRIPT|STYLE|MARK)$/.test(p.nodeName))continue;if(n.nodeValue.toLowerCase().indexOf(lo)>=0)a.push(n)}"
     + "var first=null;a.forEach(function(n){var v=n.nodeValue,l=v.toLowerCase(),i=0,j,f=document.createDocumentFragment();"
@@ -2817,7 +2819,7 @@
     + "f.appendChild(document.createTextNode(v.slice(i)));n.parentNode.replaceChild(f,n)});"
     + "if(first){var d=first.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details')}setTimeout(function(){first.scrollIntoView({block:'center'})},60)}}"
     + "addEventListener('message',function(e){var m=e.data;if(!m)return;"
-    + "if(m.type==='kk-scroll-to')setTimeout(function(){scrollTo(0,m.y)},60);"
+    + "if(m.type==='kk-scroll-to'){setTimeout(function(){scrollTo(0,m.y)},60);setTimeout(function(){scrollTo(0,m.y)},700)}"
     + "if(m.type==='kk-find'&&m.term)find(String(m.term))});"
     + "post({type:'kk-ready'})})();<\/script>";
   const kkFilter = { from: 0, kind: "all", unreviewedOnly: true, only: 0, source: "kokusai", weak: false, sortWrong: false };
@@ -3786,10 +3788,12 @@
   function kkOpen(n, opts){
     kkCloseReader();
     if(n === null){ kkRenderView(); return; }
+    if(!opts || (opts.y === undefined && !opts.find)){ const ps = kkPosLoad(Number(n)); if(ps && ps.y > 0) opts = Object.assign({}, opts, { y: ps.y }); }   // 途中で戻っても、その回を開くと前回の位置から始まる
     if(kkPushView(n, opts)){
       // 「最後に読んだ回」は、一覧・検索・まちがい集から開いたときだけ更新する(一時表示では変えない)
       const prev = kkLastLoad();
-      kkLastSave({ n: Number(n), y: opts && opts.y || 0, pct: prev && prev.n === Number(n) ? prev.pct || 0 : 0, at: kqNowJst() });
+      const ps0 = kkPosLoad(Number(n));
+      kkLastSave({ n: Number(n), y: opts && opts.y || 0, pct: prev && prev.n === Number(n) ? prev.pct || 0 : (ps0 && ps0.pct) || 0, at: kqNowJst() });
       statePush();
     }
   }
@@ -3808,6 +3812,7 @@
       view.maxPct = Math.max(view.maxPct, pct);
       const last = kkLastLoad();
       if(last && last.n === Number(view.n)) kkLastSave({ ...last, y: Math.round(m.y), pct });
+      kkPosSave(Number(view.n), Math.round(m.y), pct);
       if(view.maxPct >= 60) kkMarkRead(view.n);   // 6割まで読んだら既読
     }else if(m.type === "ready"){
       const results = {};
