@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-03T02:26:28.513Z",
+  "exportedAt": "2026-12-05T09:50:55.335Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -1357,6 +1357,85 @@
           "field": "数的処理",
           "ok": false,
           "p": 3
+        }
+      ]
+    },
+    {
+      "id": "mt_1796464254731_86j2qp",
+      "date": "2026-12-05",
+      "name": "土曜B",
+      "testId": "20261130B_kokusai",
+      "minutes": 27,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": false,
+          "p": 4
+        },
+        {
+          "q": 2,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": false,
+          "p": 4
+        },
+        {
+          "q": 3,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 3
+        },
+        {
+          "q": 4,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 3
+        },
+        {
+          "q": 5,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 5
+        },
+        {
+          "q": 6,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 5
+        },
+        {
+          "q": 7,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 8,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 9,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": false,
+          "p": 4
+        },
+        {
+          "q": 10,
+          "subject": "国際関係",
+          "field": "国際関係",
+          "ok": false,
+          "p": 5
         }
       ]
     }
