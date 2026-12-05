@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-04T17:08:32.827Z",
+  "exportedAt": "2026-12-05T09:50:57.296Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -2978,6 +2978,20 @@
       "endedAt": "2026-12-04T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_mt_mt_1796464254731_86j2qp",
+      "date": "2026-12-05",
+      "type": "qualification",
+      "plannedMinutes": 27,
+      "actualMinutes": 27,
+      "note": "ミニテスト土曜B",
+      "subject": "ミニテスト",
+      "startedAt": "2026-12-05T03:00:00.000Z",
+      "endedAt": "2026-12-05T03:27:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     }
   ]
