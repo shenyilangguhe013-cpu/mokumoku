@@ -6756,7 +6756,7 @@
     if(r.k === "none" || !pp.length){
       body = `<span style="color:var(--sub);">教科書に記載なし</span>`;
     }else{
-      const idS = String(card.id || ""), isKk = /^(kokusai|gyoseigaku|gyoseigakusk):/.test(idS), tbBook = /^gyoseigaku(sk)?:/.test(idS) ? "gyoseigaku" : "kokusai";
+      const idS = String(card.id || ""), isKk = /^(kokusai|gyoseigaku|gyoseigakusk|seijigaku):/.test(idS), tbBook = /^gyoseigaku(sk)?:/.test(idS) ? "gyoseigaku" : /^seijigaku:/.test(idS) ? "seijigaku" : "kokusai";
       const list = pp.map(x => { const lab = `p.${esc(String(x.p))}`; return `${isKk && Number(x.p) > 0 ? `<a href="#" class="tb-link" data-tbb="${tbBook}" data-tbp="${Number(x.p)}"><b>${lab}</b></a>` : `<b>${lab}</b>`}${x.t ? "(" + esc(x.t) + ")" : ""}`; }).join("、");
       body = r.k === "near" ? `${list}<span style="color:var(--sub);"> ※近い箇所</span>` : list;
     }

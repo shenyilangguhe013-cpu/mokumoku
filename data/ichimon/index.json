@@ -77,6 +77,22 @@
       "cat": "senmon"
     },
     {
+      "id": "seijigaku_enshu",
+      "title": "政治学 演習(伊藤塾)",
+      "type": "ox",
+      "count": 545,
+      "local": true,
+      "cat": "senmon"
+    },
+    {
+      "id": "gyoseiho_enshu",
+      "title": "行政法 演習(伊藤塾)",
+      "type": "ox",
+      "count": 956,
+      "local": true,
+      "cat": "senmon"
+    },
+    {
       "id": "eigo_fusen",
       "title": "英語 語彙・語法（付箋メモ）",
       "type": "flash",
