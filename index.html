@@ -590,7 +590,7 @@
   .en-ch{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;} .en-ch button{font:inherit;font-size:26px;font-weight:700;min-height:68px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer;} .en-ch button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
   .en-nav{display:flex;gap:8px;margin:10px 0;} .en-nav button{flex:1;font:inherit;font-size:13px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:inherit;cursor:pointer;} .en-nav button:disabled{opacity:.4;}
   .en-dots{display:flex;flex-wrap:wrap;gap:5px;} .en-dots button{width:34px;height:34px;font:inherit;font-size:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--sub);cursor:pointer;padding:0;} .en-dots button.ans{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft);} .en-dots button.cur{border-color:var(--accent);color:var(--accent);font-weight:700;}
-  .en-w{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;} .en-w span{color:var(--sub);white-space:nowrap;}
+  .en-tb{flex-basis:100%;font-size:12.5px;color:var(--sub);} .en-w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;} .en-w span{color:var(--sub);white-space:nowrap;}
   .sw-time{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:46px;font-weight:700;text-align:center;letter-spacing:.02em;margin:2px 0 10px;} .sw-time small{font-size:24px;color:var(--sub);}
   .sw-btns{display:flex;gap:8px;} .sw-btns button{flex:1;font:inherit;font-size:16px;font-weight:700;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer;} .sw-btns button.main{background:var(--accent);border-color:var(--accent);color:#fff;} .sw-btns button.run{background:#d9822b;border-color:#d9822b;color:#fff;} .sw-btns button:disabled{opacity:.4;}
   .sw-lap{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;} .sw-lap span:first-child{color:var(--sub);} .sw-laps{margin-top:8px;max-height:220px;overflow:auto;}
@@ -2706,7 +2706,7 @@
     if(tab === "data"){ renderGithubSettings(); renderManualEntry(); fetchProgress(); renderSchedulePhotos(); }
     if(tab === "tasks"){ fetchTodayTasks(); fetchPlan(); if(Date.now() - stateLastPull > 10000) stateSync(); }
     if(tab === "ichimon"){ icPull(false); }
-    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); }
+    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); if(enSets == null) enLoadIndex(); }
     if(icLeaveRef){ try{ renderIchimon(); window.scrollTo(0, 0); }catch(e){} }
     try{ toWideApply(); }catch(e){}
     mmSchedule();
@@ -5085,6 +5085,7 @@
       ${toMockSummaryHtml() ? `<div class="card"><h2>TOEIC 模試の結果</h2>${toMockSummaryHtml()}</div>` : ""}
       <div class="card"><h2>TOEIC Part別の正答率の推移（Listening＋Reading）</h2>${toGrowthHtml([1, 2, 3, 4, 5, 6, 7])}</div>
       ${toHist && toHist.scores && toHist.scores.length ? `<div class="card"><h2>TOEIC 公式スコア（IP・公開）の推移</h2>${toHistHtml()}</div>` : ""}
+      <div class="card"><h2>演習を解く（過去問・模試）</h2><div id="sc-enshu"></div></div>
       <div class="card"><h2>弱点と次の一手</h2>${weak}${thin.length ? `<div class="sc-note">データ不足（5問未満）：${thin.map(esc).join("・")}</div>` : ""}</div>
       <div class="card"><h2>通し・専門の記録</h2>${hist || `<div class="sc-note">まだありません。</div>`}</div>`;
     renderEnshu();
@@ -5148,7 +5149,7 @@
     q.forEach(x => {
       const pick = enAns[x.n], ok = pick === x.ans;
       if(pick == null) blank++;
-      if(ok) c++; else wrong.push({ n:x.n, field:x.field, topic:x.topic || "", pick:pick == null ? null : pick, ans:x.ans });
+      if(ok) c++; else wrong.push({ n:x.n, field:x.field, topic:x.topic || "", pick:pick == null ? null : pick, ans:x.ans, tb:x.tb || null });
       if(x.field && SC_WEIGHT[x.field] != null){ const f = byF[x.field] = byF[x.field] || { field:x.field, correct:0, total:0 }; f.total++; if(ok) f.correct++; }
     });
     const parts = Object.values(byF);
@@ -5160,6 +5161,14 @@
     enStage = "result"; renderEnshu(); renderScoreTop();
     scSaving = true;
     scPush().then(() => { scMsg = "採点結果をGitHubに保存しました。"; }).catch(e => { scMsg = "この端末には保存しました。GitHubへの保存は失敗：" + (e && e.message || ""); }).then(() => { scSaving = false; const el = document.getElementById("en-msg"); if(el) el.textContent = scMsg; });
+  }
+  // 各問に付けた教科書(または演習解説)のページ。台帳の tb: {b:本の種類, s:[節名,開始頁], p:[頁...]}。本文は公開せず頁番号だけを持つ
+  function enTbHtml(tb){
+    if(!tb || !Array.isArray(tb.p) || !tb.p.length) return "";
+    const BN = { gyoseigaku:"教科書（行政学）", seijigaku:"教科書（政治学）", gyoseiho:"演習の解説（行政法）" }[tb.b] || "教科書";
+    const lk = p => `<a href="#" class="tb-link" data-tbb="${esc(tb.b)}" data-tbp="${Number(p)}"><b>p.${Number(p)}</b></a>`;
+    const sec = Array.isArray(tb.s) && tb.s[0] ? `節：${esc(tb.s[0])}${tb.s[1] ? " " + lk(tb.s[1]) : ""}　` : "";
+    return `<div class="en-tb">📖 ${BN}　${sec}${tb.b === "gyoseiho" ? "解説" : "該当"} ${tb.p.map(lk).join("、")}${tb.b === "gyoseiho" ? "" : "　※近い箇所"}</div>`;
   }
   function renderScoreTop(){ /* 結果を上のグラフ類にも反映する */ const keep = enStage; renderScore(); enStage = keep; renderEnshu(); }
   function renderEnshu(){
@@ -5190,7 +5199,7 @@
       ${r.parts.map(p => { const rt = p.correct/p.total*100, tg = SC_TARGET[p.field]; return `<div class="sc-bar"><span class="sc-bl">${esc(p.field)}</span><div class="sc-bt"><div class="sc-bf${tg != null && rt >= tg ? " ok" : ""}" style="width:${rt}%"></div>${tg != null ? `<i class="sc-btg" style="left:${tg}%"></i>` : ""}</div><span class="sc-bv">${p.correct}/${p.total}</span></div>`; }).join("")}
       ${weak ? `<div class="sc-tip"><b>いちばん差が大きい分野：${esc(weak.field)}</b>（${scR1(weak.rate)}%）<br>次の一手：${esc(SC_NEXT[weak.field] || "")}</div>` : ""}
       <div class="field-label" style="margin-top:10px;">まちがい・未回答（${r.wrong.length}問）</div>
-      ${r.wrong.map(w => `<div class="en-w"><b>第${w.n}問</b>　${esc(w.field || "")}${w.topic ? "／" + esc(w.topic) : ""}<span>${w.pick == null ? "未回答" : "あなた " + w.pick}　→　正解 ${w.ans}</span></div>`).join("") || `<div class="sc-note">全問正解です。</div>`}
+      ${r.wrong.map(w => `<div class="en-w"><b>第${w.n}問</b>　${esc(w.field || "")}${w.topic ? "／" + esc(w.topic) : ""}<span>${w.pick == null ? "未回答" : "あなた " + w.pick}　→　正解 ${w.ans}</span>${enTbHtml(w.tb)}</div>`).join("") || `<div class="sc-note">全問正解です。</div>`}
       <p class="config-note" id="en-msg">${esc(scMsg)}</p>
       <button type="button" class="btn primary block" data-en-back="1" style="margin-top:8px;">演習の一覧へ戻る</button>`;
   }
@@ -6738,7 +6747,7 @@
     const a = ev.target.closest && ev.target.closest("a.tb-link");
     if(!a) return;
     ev.preventDefault();
-    if(window.tbView) window.tbView(Number(a.dataset.tbp));
+    if(window.tbView) window.tbView(Number(a.dataset.tbp), a.dataset.tbb);
   });
   function icRefHtml(card){
     const r = card && card.ref;
@@ -8266,13 +8275,13 @@
 <script>
 /* 国際関係の教科書PDF: この端末(IndexedDB)にだけ保存し、アプリ内で該当ページを表示する。ログイン不要・公開リポジトリには置かない。 */
 (function(){
-  var DB="mokumoku_tb_v1", ST="pdf", OFF=3, pdf=null, cur=1, scale=1.0, loading=null;
+  var DB="mokumoku_tb_v1", ST="pdf", BOOKS={kokusai:{n:"教科書（国際関係）",off:3,min:150,title:"公務員合格テキスト［国際関係］"},gyoseigaku:{n:"教科書（行政学）",off:3,pages:132,title:"公務員合格テキスト［行政学］"},seijigaku:{n:"教科書（政治学）",off:3,pages:158,title:"公務員合格テキスト［政治学］"},gyoseiho:{n:"演習の解説（行政法）",off:5,pages:530,title:"これで完成［演習］行政法（国家総合職）"}}, bk="kokusai", OFF=3, pdf=null, cache={}, cur=1, scale=1.0, loading=null;
   function idb(){ return new Promise(function(res,rej){ var r=indexedDB.open(DB,1); r.onupgradeneeded=function(){ r.result.createObjectStore(ST); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
-  function getBuf(){ return idb().then(function(d){ return new Promise(function(res,rej){ var q=d.transaction(ST).objectStore(ST).get("kokusai"); q.onsuccess=function(){ res(q.result||null); }; q.onerror=function(){ rej(q.error); }; }); }); }
-  function putBuf(b){ return idb().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(ST,"readwrite"); t.objectStore(ST).put(b,"kokusai"); t.oncomplete=res; t.onerror=function(){ rej(t.error); }; }); }); }
+  function getBuf(){ return idb().then(function(d){ return new Promise(function(res,rej){ var q=d.transaction(ST).objectStore(ST).get(bk); q.onsuccess=function(){ res(q.result||null); }; q.onerror=function(){ rej(q.error); }; }); }); }
+  function putBuf(b){ return idb().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(ST,"readwrite"); t.objectStore(ST).put(b,bk); t.oncomplete=res; t.onerror=function(){ rej(t.error); }; }); }); }
   function loadLib(){ if(window.pdfjsLib) return Promise.resolve(); return new Promise(function(res,rej){ var s=document.createElement("script"); s.src="vendor/pdfjs/pdf.min.js"; s.onload=function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdfjs/pdf.worker.min.js"; res(); }; s.onerror=function(){ rej(new Error("ビューアを読み込めません")); }; document.head.appendChild(s); }); }
-  function open(buf){ return loadLib().then(function(){ return window.pdfjsLib.getDocument({data:buf.slice(0)}).promise; }).then(function(d){ pdf=d; return d; }); }
-  function ensure(){ if(pdf) return Promise.resolve(pdf); if(loading) return loading; loading=getBuf().then(function(b){ return b ? open(b) : null; }).then(function(d){ loading=null; return d; },function(e){ loading=null; throw e; }); return loading; }
+  function open(buf){ return loadLib().then(function(){ return window.pdfjsLib.getDocument({data:buf.slice(0)}).promise; }).then(function(d){ pdf=d; cache[bk]=d; return d; }); }
+  function ensure(){ if(cache[bk]){ pdf=cache[bk]; return Promise.resolve(pdf); } if(loading) return loading; loading=getBuf().then(function(b){ return b ? open(b) : null; }).then(function(d){ loading=null; return d; },function(e){ loading=null; throw e; }); return loading; }
   function ov(){
     var o=document.getElementById("tb-ov"); if(o) return o;
     o=document.createElement("div"); o.id="tb-ov";
@@ -8294,7 +8303,7 @@
   function show(n){
     if(!pdf) return; n=Math.max(1,Math.min(pdf.numPages,n)); cur=n;
     var o=ov(), b=o.querySelector("#tb-b");
-    o.querySelector("#tb-l").textContent="教科書 p."+(n-OFF)+"（PDF "+n+"/"+pdf.numPages+"）";
+    o.querySelector("#tb-l").textContent=BOOKS[bk].n+" p."+(n-OFF)+"（PDF "+n+"/"+pdf.numPages+"）";
     pdf.getPage(n).then(function(pg){
       var w=Math.max(280,(b.clientWidth||window.innerWidth)-8), v0=pg.getViewport({scale:1}), s=(w/v0.width)*scale, dpr=window.devicePixelRatio||1;
       var v=pg.getViewport({scale:s*dpr}), c=document.createElement("canvas"); c.width=v.width; c.height=v.height; c.style.width=(v.width/dpr)+"px"; c.style.height=(v.height/dpr)+"px"; c.style.background="#fff";
@@ -8303,14 +8312,15 @@
   }
   function importUi(page){
     var o=ov(); o.style.display="flex"; o.querySelector("#tb-l").textContent="教科書PDFを取り込む";
-    msg('<p>国際関係の教科書PDF（公務員合格テキスト［国際関係］）を、この端末に一度だけ取り込みます。取り込むとログインなしでこのページを開けます。PDFはこの端末の中にだけ保存され、公開されません。</p><p><button id="tb-pick" style="padding:10px 16px;font-size:16px">PDFファイルを選ぶ</button></p><input type="file" id="tb-f" accept="application/pdf,.pdf" style="display:none"><p id="tb-s"></p>');
+    msg('<p>'+BOOKS[bk].n+'のPDF（'+BOOKS[bk].title+'）を、この端末に一度だけ取り込みます。取り込むとログインなしでこのページを開けます。PDFはこの端末の中にだけ保存され、公開されません。</p><p><button id="tb-pick" style="padding:10px 16px;font-size:16px">PDFファイルを選ぶ</button></p><input type="file" id="tb-f" accept="application/pdf,.pdf" style="display:none"><p id="tb-s"></p>');
     var f=o.querySelector("#tb-f"), s=o.querySelector("#tb-s");
     o.querySelector("#tb-pick").onclick=function(){ f.click(); };
     f.onchange=function(){ var file=f.files&&f.files[0]; if(!file) return; s.textContent="読み込み中…";
-      file.arrayBuffer().then(function(buf){ return open(buf).then(function(d){ if(d.numPages<150){ pdf=null; throw new Error("国際関係の教科書ではないようです（"+d.numPages+"ページ）"); } return putBuf(buf); }); })
+      file.arrayBuffer().then(function(buf){ return open(buf).then(function(d){ var B=BOOKS[bk]; if(B.min?d.numPages<B.min:Math.abs(d.numPages-B.pages)>1){ pdf=null; delete cache[bk]; throw new Error(B.n+"のPDFではないようです（"+d.numPages+"ページ）"); } return putBuf(buf); }); })
       .then(function(){ show(Math.max(1,(page||1)+OFF)); },function(e){ s.textContent="取り込めませんでした："+(e&&e.message||e); }); };
   }
-  window.tbView=function(p){
+  window.tbView=function(p,book){
+    bk=BOOKS[book]?book:"kokusai"; OFF=BOOKS[bk].off; pdf=cache[bk]||null;
     p=Number(p)||1; var o=ov(); o.style.display="flex"; msg("読み込み中…");
     ensure().then(function(d){ if(d) show(p+OFF); else importUi(p); }).catch(function(e){ msg("開けませんでした："+(e&&e.message||e)); });
   };
