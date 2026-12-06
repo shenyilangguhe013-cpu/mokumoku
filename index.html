@@ -2706,7 +2706,7 @@
     if(tab === "data"){ renderGithubSettings(); renderManualEntry(); fetchProgress(); renderSchedulePhotos(); }
     if(tab === "tasks"){ fetchTodayTasks(); fetchPlan(); if(Date.now() - stateLastPull > 10000) stateSync(); }
     if(tab === "ichimon"){ icPull(false); }
-    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); if(enSets == null) enLoadIndex(); }
+    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); }
     if(icLeaveRef){ try{ renderIchimon(); window.scrollTo(0, 0); }catch(e){} }
     try{ toWideApply(); }catch(e){}
     mmSchedule();
@@ -5085,7 +5085,6 @@
       ${toMockSummaryHtml() ? `<div class="card"><h2>TOEIC 模試の結果</h2>${toMockSummaryHtml()}</div>` : ""}
       <div class="card"><h2>TOEIC Part別の正答率の推移（Listening＋Reading）</h2>${toGrowthHtml([1, 2, 3, 4, 5, 6, 7])}</div>
       ${toHist && toHist.scores && toHist.scores.length ? `<div class="card"><h2>TOEIC 公式スコア（IP・公開）の推移</h2>${toHistHtml()}</div>` : ""}
-      <div class="card"><h2>演習を解く（過去問・模試）</h2><div id="sc-enshu"></div></div>
       <div class="card"><h2>弱点と次の一手</h2>${weak}${thin.length ? `<div class="sc-note">データ不足（5問未満）：${thin.map(esc).join("・")}</div>` : ""}</div>
       <div class="card"><h2>通し・専門の記録</h2>${hist || `<div class="sc-note">まだありません。</div>`}</div>`;
     renderEnshu();
@@ -6757,8 +6756,8 @@
     if(r.k === "none" || !pp.length){
       body = `<span style="color:var(--sub);">教科書に記載なし</span>`;
     }else{
-      const isKk = /^kokusai:/.test(String(card.id || ""));
-      const list = pp.map(x => { const lab = `p.${esc(String(x.p))}`; return `${isKk && Number(x.p) > 0 ? `<a href="#" class="tb-link" data-tbp="${Number(x.p)}"><b>${lab}</b></a>` : `<b>${lab}</b>`}${x.t ? "(" + esc(x.t) + ")" : ""}`; }).join("、");
+      const idS = String(card.id || ""), isKk = /^(kokusai|gyoseigaku|gyoseigakusk):/.test(idS), tbBook = /^gyoseigaku(sk)?:/.test(idS) ? "gyoseigaku" : "kokusai";
+      const list = pp.map(x => { const lab = `p.${esc(String(x.p))}`; return `${isKk && Number(x.p) > 0 ? `<a href="#" class="tb-link" data-tbb="${tbBook}" data-tbp="${Number(x.p)}"><b>${lab}</b></a>` : `<b>${lab}</b>`}${x.t ? "(" + esc(x.t) + ")" : ""}`; }).join("、");
       body = r.k === "near" ? `${list}<span style="color:var(--sub);"> ※近い箇所</span>` : list;
     }
     const sup = card.sup ? `<p class="config-note ic-sup"><b>📝 補足</b><br>${icText(card.sup)}</p>` : "";
