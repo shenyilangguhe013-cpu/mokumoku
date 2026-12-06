@@ -1,5 +1,7 @@
 {
   "date": "2026-12-06",
-  "checkedTaskIds": [],
-  "updatedAt": "2026-12-06T11:53:13.659Z"
+  "checkedTaskIds": [
+    "task2"
+  ],
+  "updatedAt": "2026-12-06T15:00:52.978Z"
 }
