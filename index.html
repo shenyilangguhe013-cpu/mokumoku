@@ -3979,6 +3979,29 @@
     if(!mtTests || !mtTests.some(x => x.id === id)){ try{ await mtLoadTests(); }catch(e){} }
     icApplyTab(); renderMiniTest(); window.scrollTo(0, 0);
   }
+  // 日付ごとの追加タスク: data/extra_tasks.json {days:{"YYYY-MM-DD":[{id,text,details,minutes,deck:{id,group,filter,label}}]}} を、その日の今日のタスクの末尾に足す(today_tasks.json は変えない)
+  async function mergeExtraTasks(d){
+    if(!d || d.isRestDay || !Array.isArray(d.tasks)) return;
+    const r = await fetch(TODAY_TASKS_URL.replace("today_tasks.json", "extra_tasks.json") + "?_=" + Date.now(), { cache: "no-store" });
+    if(!r.ok) return;
+    const j = await r.json(), list = j && j.days && j.days[d.date];
+    if(!Array.isArray(list)) return;
+    list.forEach(x => {
+      if(!x || !x.id || !x.text || d.tasks.some(t => t.id === x.id)) return;
+      d.tasks.push(Object.assign({ done: false, subject: null, minutes: 0 }, x));
+    });
+  }
+  async function openDeckFromTask(deckId, group, filter){
+    switchTab("ichimon");
+    icTab = "deck";
+    try{ localStorage.setItem("mokumoku_ic_tab", "deck"); }catch(e){}
+    if(!icDecks || !icCards[deckId]){ try{ await icLoadDecks(); }catch(e){} }
+    icView = "menu"; icSel.deckId = deckId;
+    try{ icSelRestoreDeck(deckId); }catch(e){}
+    icSel.group = group || ""; icSel.filter = filter || "all";
+    try{ icSelSave(); }catch(e){}
+    icApplyTab(); renderIchimon(); window.scrollTo(0, 0);
+  }
   async function fetchTodayTasks(){
     todayTasksFetchState = "loading";
     renderTodayTasks();
@@ -3986,6 +4009,7 @@
       const res = await fetch(TODAY_TASKS_URL + "?_=" + Date.now(), { cache: "no-store" });
       if(!res.ok) throw new Error("http "+res.status);
       todayTasksData = await res.json();
+      try{ await mergeExtraTasks(todayTasksData); }catch(e){}
       todayTasksFetchState = "loaded";
       todayTasksFetchedAt = Date.now();
       histRemember(todayTasksData);
@@ -4129,6 +4153,7 @@
               <span class="task-text${statusMap[t.id] ? " done" : ""}">${esc(title)}</span>
               ${details.length ? `<ul class="task-details">${details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>` : ""}
               ${isToeicTask(t) ? `<button type="button" class="task-toeic" data-action="task-toeic">→ アプリで解く（TOEIC）</button>` : ""}
+              ${t.deck && t.deck.id ? `<button type="button" class="task-toeic" data-action="task-deck" data-deck="${esc(t.deck.id)}" data-group="${esc(t.deck.group || "")}" data-filter="${esc(t.deck.filter || "")}">→ ${esc(t.deck.label || "一問一答で開く")}</button>` : ""}
               ${/^https:\/\//.test(taskMtId(t)) ? `<a class="task-toeic" href="${esc(taskMtId(t))}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">→ 10/4本試験の問題を解き直す</a>` : taskMtId(t) ? `<button type="button" class="task-toeic" data-action="task-mt" data-mt="${esc(taskMtId(t))}">→ 解き直しの問題を解く（自動で作成）</button>` : ""}
               ${(()=>{
                 const mm = taskMeasuredMinutes(todayTasksData.date, t.id), done = !!statusMap[t.id];
@@ -5539,6 +5564,8 @@
       startFromTask(el.dataset.id);
     } else if(action==="task-toeic"){
       openToeicFromTask();
+    } else if(action==="task-deck"){
+      openDeckFromTask(el.dataset.deck, el.dataset.group, el.dataset.filter);
     } else if(action==="task-mt"){
       openMtFromTask(el.dataset.mt);
     } else if(action==="task-start"){
