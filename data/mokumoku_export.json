@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-05T11:32:02.622Z",
+  "exportedAt": "2026-12-06T11:53:10.349Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,20 +1064,6 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
-      "reviewTags": []
-    },
-    {
-      "id": "r_task_2026-11-10_task1",
-      "date": "2026-11-10",
-      "type": "qualification",
-      "plannedMinutes": 120,
-      "actualMinutes": 120,
-      "note": "憲法 講義1コマ（約2時間）",
-      "subject": "憲法",
-      "startedAt": "2026-11-10T03:00:00.000Z",
-      "endedAt": "2026-11-10T05:00:00.000Z",
-      "completedNatural": true,
-      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -3007,6 +2993,21 @@
       "completedNatural": true,
       "completedUnits": 1,
       "reviewTags": []
+    },
+    {
+      "id": "r_1796557988026_3bi58v",
+      "date": "2026-12-06",
+      "type": "qualification",
+      "plannedMinutes": 210,
+      "actualMinutes": 70,
+      "note": "専門択一の通し演習（約3.5時間）",
+      "subject": "",
+      "startedAt": "2026-12-06T10:42:42.391Z",
+      "endedAt": "2026-12-06T11:53:08.026Z",
+      "completedNatural": false,
+      "completedUnits": 0,
+      "reviewTags": [],
+      "taskKey": "2026-12-06:task2"
     }
   ]
 }
