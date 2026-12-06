@@ -2,6 +2,13 @@
  "version": 1,
  "decks": [
   {
+   "id": "seiji26_senmon",
+   "title": "2026 政治・国際・人文 専門 コースA 一問一答",
+   "type": "ox",
+   "file": "data/ichimon/ichimon_seiji26_senmon.json",
+   "count": 182
+  },
+  {
    "id": "kiso_jiji",
    "title": "基礎能力 時事 一問一答（10/4本試験・26春模試）",
    "type": "ox",
