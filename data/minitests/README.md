@@ -45,6 +45,11 @@
 アプリは問題ファイルの**全問**から、自動で「ミニテスト（出た問題すべて）」のめくりカードを作る（カードid `mt:<testId>:<q>`）。追加作業は不要。
 ○×形式の一問一答も作りたいときは、`data/ichimon/` に `ichimon_<deck>.json`（`type:"ox"`）を作り、`data/ichimon/index.json` の `decks` に追記する。形式は既存の `ichimon_kiso_jiji.json` を見本にする（カードid は `mt:<testId>:<q>:ox1` のように重ならないものにする）。
 
+## 4b. 国際関係ミニテストの教科書ページ（自動）
+- 国際関係の「これで完成」ミニテスト（`kanzen:"kokusai"`）は、答えを見る画面に、教科書（公務員合格テキスト 国際関係）の該当ページを自動で出す。
+- 出どころは `data/briefs/kokusai/kanzen_pages.json`（問題番号kz → 選択肢ごとの教科書ページ）。アプリが読み込んで表示するので、**問題ファイルに書き足す作業は要らない**（既存・今後作るミニテストの両方に効く）。
+- 問題番号 `kz` が `kanzen_pages.json` に無い（1〜101の範囲外）ときは何も出ない。範囲を広げるときは、先に `kanzen_pages.json` に対応を足す。
+
 ## 5. 確認
 - JSONとして正しいか（`python3 -m json.tool`）。
 - `index.json` の `file` が実在するか。

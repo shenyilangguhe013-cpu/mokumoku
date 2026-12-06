@@ -3345,7 +3345,26 @@
         <details class="kk-rv-exp"><summary>解説を見る</summary>${kkExpHtml(q, p)}</details>` : ""}`;
     kkReviewFit(el, (q.q + Object.values(q.opts).join("")).length, !!p);
   }
-  function kzPg(q){ if(!q || (!q.pp && !q.ap)) return ""; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>`; }
+  function kzTb(q){
+    // 国際関係「これで完成」由来の問に、教科書(公務員合格テキスト 国際関係)の該当ページを付ける。公開の対応表(kanzen_pages.json)を使うので、問題文は要らない
+    const P = window.__kzPages && window.__kzPages.pages;
+    if(!q || q.kzbank !== "kokusai" || !P || q.kz == null) return "";
+    const e = P[String(q.kz)]; if(!e) return "";
+    const lk = x => `<a href="#" class="tb-link" data-tbp="${Number(x.p)}"><b>p.${esc(String(x.p))}</b></a>`;
+    const sec = e.sec && e.sec.p ? `<div>節：${esc(e.sec.name || "")} ${lk(e.sec)}</div>` : "";
+    const rows = [1,2,3,4,5].map(n => {
+      const o = e[String(n)]; if(!o || !Array.isArray(o.pp) || !o.pp.length) return "";
+      return `<div>選択肢${n}：${o.pp.map(x => lk(x) + (x.t ? "（" + esc(x.t) + "）" : "")).join("、")}${o.k === "near" ? '<span style="color:var(--sub);">　※近い箇所</span>' : ""}</div>`;
+    }).join("");
+    if(!sec && !rows) return "";
+    return `<div class="mt-optx" style="margin-top:6px">📖 教科書（国際関係）${sec}${rows}</div>`;
+  }
+  async function kzPagesLoad(){
+    if(window.__kzPages) return window.__kzPages;
+    try{ const r = await fetch("data/briefs/kokusai/kanzen_pages.json", { cache: "no-cache" }); if(r.ok) window.__kzPages = await r.json(); }catch(err){}
+    return window.__kzPages || null;
+  }
+  function kzPg(q){ if(!q) return ""; const tb = kzTb(q); if(!q.pp && !q.ap) return tb; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>` + tb; }
   function kzFig(q){ return q && q.fig ? `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>` : ""; }
   // ミニテスト(問題つき)の復習1問。選択肢のある問題は選んで答え、ない問題は答えを見て「覚えた／まだ」で判定する
   function rvRenderMt(el, head, nextBtn, it){
@@ -6065,6 +6084,7 @@
           let qs = (j && Array.isArray(j.questions) ? j.questions : []).filter(q => q && q.q != null && (q.stem || q.kz != null));
           // 「これで完成」由来の問は、問題番号(kz)だけを公開ファイルに置き、問題文はこの端末の取り込み分から引く
           if(j && j.kanzen){
+            if(j.kanzen === "kokusai") await kzPagesLoad();
             const bank = typeof window.kanzenBankLoad === "function" ? window.kanzenBankLoad(j.kanzen) : null;
             const byNo = {}; (bank ? bank.problems : []).forEach(p => { byNo[p.no] = p; });
             qs = qs.map(q => {
@@ -6073,6 +6093,7 @@
               if(!p) return Object.assign({}, q, { stem: "【この端末に「これで完成」の問題が未取り込みです】「データ」画面で問題ファイルを選ぶと、ここに問" + q.kz + "が表示されます。", options: [], answer: "", explain: "" });
               return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
             });
+            qs = qs.map(q => Object.assign({}, q, { kzbank: j.kanzen }));
           }
           return { id: String(m.id), date: j.date || m.date || "", name: j.name || m.name || "", title: j.title || m.title || String(m.id), questions: qs, videos: vids };
         }));
