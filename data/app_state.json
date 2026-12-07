@@ -307,7 +307,7 @@
    },
    "kenpo_enshu": {
     "filter": "unseen",
-    "group": "10. 国会",
+    "group": "4. 法の下の平等",
     "src": ""
    },
    "eigo_fusen": {
@@ -349,7 +349,7 @@
   "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796644290459
+  "at": 1796644314088
  },
- "updatedAt": "2026-12-07T11:51:45.504Z"
+ "updatedAt": "2026-12-07T11:53:12.896Z"
 }
