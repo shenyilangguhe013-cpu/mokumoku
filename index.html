@@ -250,6 +250,7 @@
   .ic-ref th{background:var(--accent-soft, rgba(0,0,0,.05));}
   .ic-ref-ng{background:rgba(200,60,40,.1); border-left:4px solid #c2412d; padding:8px 10px; border-radius:0 8px 8px 0; font-size:14px;}
   .ic-ref ul{padding-left:1.2em; font-size:14px; line-height:1.7;}
+  .ic-inline{grid-column:1/-1; margin:0 0 4px;}
   .ic-start-box{position:sticky; bottom:76px; z-index:5; background:var(--card); border:1.5px solid var(--accent); border-radius:14px; padding:10px 12px; margin:10px 0; box-shadow:0 2px 10px rgba(0,0,0,.08);}
   .ic-start-sum{font-size:13.5px; color:var(--sub); margin-bottom:6px;}
   .ic-opts{border:1px solid var(--line); border-radius:14px; padding:6px 12px 10px; background:var(--bg);}
@@ -7793,19 +7794,7 @@
     const filters = deck && deck.type === "flash" && !icNoFast(deck.id) ? [["all", "全部"], ["fast5", "覚えていないカードだけ"], ["bm", "★ブックマークだけ"]] : [["all", "全部"], ["wrong", "間違えたカードだけ"], ["unseen", "まだ回答していない"], ["c5", "正解5回以上を除く"], ["bm", "★ブックマークだけ"]];
     const poolSize = icPool().length;
     const pool = { length: icSel.limit === String(IC_SAMPLE_SIZE) ? Math.min(poolSize, IC_SAMPLE_SIZE) : poolSize };
-    const decksHtml = IC_CATS.map(cg => {
-      const ds = icDecks.filter(d => (IC_CATS.some(x => x.id === d.cat) ? d.cat : "other") === cg.id);
-      if(!ds.length) return "";
-      return `<div class="ic-cat-h" data-cat="${cg.id}"><i></i>${esc(cg.label)}<span>${ds.length}デッキ</span></div><div class="ic-decks">` + ds.map(d => `
-      <button type="button" class="ic-deck ic-lp ${d.id === icSel.deckId ? "selected" : ""}" data-cat="${esc(IC_CATS.some(x => x.id === d.cat) ? d.cat : "other")}" data-ic-deck="${esc(d.id)}" data-ic-lp="deck:${esc(d.id)}" ${icCards[d.id] ? "" : "disabled"}>
-        <span class="ic-deck-title">${esc(d.title)}</span>
-        ${icCards[d.id] ? `<span class="ic-deck-meta">${d.type === "ox" ? "○×" : "めくり"}・${(icCards[d.id] || []).length || d.count || 0}枚</span>` : `<span class="ic-deck-meta">読み込めませんでした</span>`}
-      </button>`).join("") + `</div>`;
-    }).join("");
-    return `
-      <h2>一問一答</h2>
-      <div class="field-label" style="margin-top:0;">① デッキを選ぶ</div>
-      ${decksHtml}
+    const optsHtml = `<div class="ic-inline">
       <div class="ic-start-box">
         <div class="ic-start-sum">選択中：<b>${esc(deck ? deck.title : "（なし）")}</b></div>
         ${deck && deck.ref ? `<button type="button" class="btn ghost block" data-ic-ref="1" style="margin-bottom:6px;">まとめ表を見る</button>` : ""}
@@ -7822,6 +7811,20 @@
         <div class="field-label">順序</div>
         <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-order", [["seq", "出題順"], ["shuffle", "シャッフル"]], icSel.order)}</div>
       </div>
+    </div>`;
+    const decksHtml = IC_CATS.map(cg => {
+      const ds = icDecks.filter(d => (IC_CATS.some(x => x.id === d.cat) ? d.cat : "other") === cg.id);
+      if(!ds.length) return "";
+      return `<div class="ic-cat-h" data-cat="${cg.id}"><i></i>${esc(cg.label)}<span>${ds.length}デッキ</span></div><div class="ic-decks">` + ds.map(d => `
+      <button type="button" class="ic-deck ic-lp ${d.id === icSel.deckId ? "selected" : ""}" data-cat="${esc(IC_CATS.some(x => x.id === d.cat) ? d.cat : "other")}" data-ic-deck="${esc(d.id)}" data-ic-lp="deck:${esc(d.id)}" ${icCards[d.id] ? "" : "disabled"}>
+        <span class="ic-deck-title">${esc(d.title)}</span>
+        ${icCards[d.id] ? `<span class="ic-deck-meta">${d.type === "ox" ? "○×" : "めくり"}・${(icCards[d.id] || []).length || d.count || 0}枚</span>` : `<span class="ic-deck-meta">読み込めませんでした</span>`}
+      </button>`+(d.id === icSel.deckId ? optsHtml : "")).join("") + `</div>`;
+    }).join("");
+    return `
+      <h2>一問一答</h2>
+      <div class="field-label" style="margin-top:0;">① デッキを選ぶ</div>
+      ${decksHtml}
       <p class="ic-hint">長押しで詳細</p>`;
   }
 
