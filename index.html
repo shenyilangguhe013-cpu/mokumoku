@@ -6778,6 +6778,19 @@
     return String(file).includes("/") ? file : IC_INDEX_URL.replace(/[^/]*$/, "") + file;
   }
 
+  // ローカルデッキ置き場：localStorageは容量(iOSで約5MB)を超えるためIndexedDBに保存（旧localStorage分は読み込みのみ）
+  const DK_KEY = "mokumoku_local_decks_v1";
+  function dkIdb(){ return new Promise((res, rej) => { try{ const q = indexedDB.open("mokumoku_decks_v1", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }catch(e){ rej(e); } }); }
+  async function dkGet(){
+    try{ const db = await dkIdb(); const v = await new Promise((res, rej) => { const r = db.transaction("kv").objectStore("kv").get(DK_KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); if(v && v.decks) return v; }catch(e){}
+    try{ return JSON.parse(localStorage.getItem(DK_KEY) || "null"); }catch(e){ return null; }
+  }
+  async function dkPut(o){
+    const db = await dkIdb();
+    await new Promise((res, rej) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(o, DK_KEY); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+    try{ localStorage.removeItem(DK_KEY); }catch(e){}
+  }
+  window.dkGet = dkGet; window.dkPut = dkPut;
   window.icLoadDecks = icLoadDecks; window.mtLoadTests = mtLoadTests;   // 「その他」の取り込み欄から、取り込み直後に再読み込みするため
   async function icLoadDecks(){
     icLoadState = "loading"; renderIchimon();
@@ -6787,7 +6800,7 @@
       const idx = await res.json();
       if(!idx || !Array.isArray(idx.decks)) throw new Error("bad index");
       // local:true のデッキ(市販教材由来)は公開せず、この端末に取り込んだ分だけを使う
-      let localDecks = {}; try{ localDecks = (JSON.parse(localStorage.getItem("mokumoku_local_decks_v1") || "null") || {}).decks || {}; }catch(e){}
+      let localDecks = {}; try{ localDecks = ((await dkGet()) || {}).decks || {}; }catch(e){}
       icDecks = idx.decks.filter(d => d && d.id && (d.type === "ox" || d.type === "flash") && (d.local ? (localDecks[d.id] && Array.isArray(localDecks[d.id].cards)) : d.file));
       icDecks.forEach(d => { if(d.local) icCards[d.id] = localDecks[d.id].cards.filter(c => c && c.id); });
       const results = await Promise.allSettled(icDecks.filter(d => !d.local).map(async d => {
@@ -8192,8 +8205,7 @@
     el.innerHTML = '<h3 style="margin:0 0 6px">「これで完成」問題（この端末だけ）</h3><div id="kanzen-list"></div>';
     var box = document.getElementById("kanzen-list");
     (function(){
-      var dk = null; try{ dk = JSON.parse(localStorage.getItem("mokumoku_local_decks_v1") || "null"); }catch(e){}
-      var n = dk && dk.decks ? Object.keys(dk.decks).reduce(function(a, k){ return a + (dk.decks[k].cards || []).length; }, 0) : 0;
+      var n = 0;
       var row = document.createElement("div");
       row.style.cssText = "margin:8px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line,#ddd)";
       row.innerHTML = '<b>一問一答デッキ（国際関係・憲法の演習）</b><p class="config-note">' + (n ? '取り込み済み：' + n + '枚。' : '未取り込み。デッキファイル（ichimon_kansei_decks.json）を1回選ぶと、一問一答に出ます。') + '</p><div class="mt-row-btns"><button class="btn' + (n ? ' ghost' : '') + '" type="button">' + (n ? 'デッキを入れ直す' : 'デッキファイルを選ぶ') + '</button></div><input type="file" style="display:none"><p class="config-note msg"></p>';
@@ -8207,14 +8219,22 @@
             var o = JSON.parse(r.result);
             if(!o || !o.decks || !Object.keys(o.decks).length) throw new Error("デッキが見つかりません");
             Object.keys(o.decks).forEach(function(k){ if(!Array.isArray(o.decks[k].cards)) throw new Error(k + " の形式が違います"); });
-            localStorage.setItem("mokumoku_local_decks_v1", JSON.stringify(o));
-            try{ if(typeof icLoadDecks === "function") icLoadDecks(); }catch(e){}
-            render();
+            msg.textContent = "保存しています…";
+            dkPut(o).then(function(){
+              try{ if(typeof icLoadDecks === "function") icLoadDecks(); }catch(e){}
+              render();
+            }).catch(function(err){ msg.textContent = "取り込めませんでした：" + (err && err.message || err); });
           }catch(err){ msg.textContent = "取り込めませんでした：" + err.message; }
         };
         r.readAsText(file);
       };
       box.appendChild(row);
+      dkGet().then(function(dk){
+        var c = dk && dk.decks ? Object.keys(dk.decks).reduce(function(a, k){ return a + (dk.decks[k].cards || []).length; }, 0) : 0;
+        if(!c) return;
+        row.querySelector(".config-note").textContent = "取り込み済み：" + c + "枚。";
+        var b = row.querySelector("button"); b.textContent = "デッキを入れ直す"; b.classList.add("ghost");
+      });
     })();
     BANKS.forEach(function(B){
       var b = load(B.key), row = document.createElement("div");
