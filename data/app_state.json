@@ -307,7 +307,7 @@
    },
    "kenpo_enshu": {
     "filter": "unseen",
-    "group": "4. 法の下の平等",
+    "group": "5. 精神的自由",
     "src": ""
    },
    "eigo_fusen": {
@@ -349,7 +349,7 @@
   "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796645404079
+  "at": 1796645467845
  },
- "updatedAt": "2026-12-07T12:11:00.323Z"
+ "updatedAt": "2026-12-07T12:12:23.581Z"
 }
