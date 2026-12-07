@@ -7806,7 +7806,10 @@
         <div class="ic-opts-title">出題の設定（必要なときだけ）</div>
         <div class="field-label">絞り込み</div>
         <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-filter", filters.map(([v, l]) => [v, `${l}（${icPool({ ...icSel, filter: v }).length}）`]), icSel.filter)}</div>
-        ${groups.length > 1 || srcs.length > 1 ? `<div class="field-label">分野・出典（タップで選ぶ／▶で開く）</div>${icTreeHtml(cards, groups)}` : ""}
+        ${groups.length > 1 ? `<div class="field-label">分野</div>
+          <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-group", [["", "すべて"], ...groups.map(g => [g, g])].map(([v, l]) => [v, `${l}（${icPool({ ...icSel, group: v }).length}）`]), icSel.group)}</div>` : ""}
+        ${srcs.length > 1 ? `<div class="field-label">出典</div>
+          <select class="memo" id="ic-src" style="margin:4px 0 8px;"><option value="">すべての出典（${icPool({ ...icSel, src: "" }).length}）</option>${srcs.map(([v, n]) => `<option value="${esc(v)}" ${v === icSel.src ? "selected" : ""}>${esc(v)}（${icPool({ ...icSel, src: v }).length}）</option>`).join("")}</select>` : ""}
         <div class="field-label">出題数</div>
         <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-limit", [["", "全部"], [String(IC_SAMPLE_SIZE), `${IC_SAMPLE_SIZE}問だけ`]], icSel.limit)}</div>
         <div class="field-label">順序</div>
