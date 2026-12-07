@@ -253,6 +253,15 @@
   .ic-start-box{position:sticky; bottom:76px; z-index:5; background:var(--card); border:1.5px solid var(--accent); border-radius:14px; padding:10px 12px; margin:10px 0; box-shadow:0 2px 10px rgba(0,0,0,.08);}
   .ic-start-sum{font-size:13.5px; color:var(--sub); margin-bottom:6px;}
   .ic-opts{border:1px solid var(--line); border-radius:14px; padding:6px 12px 10px; background:var(--bg);}
+  .ic-tree{margin:4px 0 8px; border-left:2px solid var(--line,#ddd); padding-left:6px;}
+  .ic-tg{display:flex; flex-wrap:wrap; align-items:flex-start;}
+  .ic-tt{width:26px; height:34px; border:0; background:none; color:var(--sub); font-size:12px; padding:0; flex:0 0 26px;}
+  .ic-tn{display:flex; justify-content:space-between; gap:8px; align-items:center; text-align:left; border:1px solid var(--line,#ddd); background:var(--card,#fff); color:inherit; border-radius:8px; padding:7px 10px; margin:2px 0; font-size:14px; flex:1 1 0; min-width:0;}
+  .ic-tn em{font-style:normal; font-size:12px; color:var(--sub); white-space:nowrap;}
+  .ic-tn.sel{border-color:var(--accent,#2d7ff9); background:rgba(45,127,249,.12); font-weight:700;}
+  .ic-tn.root{width:100%; margin-left:26px; width:calc(100% - 26px);}
+  .ic-tc{flex:0 0 100%; margin:0 0 4px 26px; border-left:2px dotted var(--line,#ddd); padding-left:6px;}
+  .ic-tc .ic-tn{width:100%; flex:none;}
   .ic-opts-title{font-size:13px; font-weight:700; color:var(--sub); margin:6px 0 2px;}
   .ic-seg{display:flex; gap:4px; padding:4px; margin:0 0 10px; border-radius:16px; background:var(--line);}
   .ic-seg button{flex:1; border:0; border-radius:12px; padding:11px 4px; font-size:14px; white-space:nowrap; font-weight:700; font-family:inherit; background:transparent; color:var(--sub); cursor:pointer; min-height:46px;}
@@ -7758,6 +7767,22 @@
     { id: "eigo", label: "英語・英文" },
     { id: "other", label: "その他" }
   ];
+  const icTreeOpen = new Set();
+  function icTreeHtml(cards, groups){
+    const cnt = (g, sr) => { const a = icPool({ ...icSel, group: g, src: sr, filter: "all" }).length, w = icPool({ ...icSel, group: g, src: sr, filter: "wrong" }).length; return `${a}問${w ? `（間違い${w}）` : ""}`; };
+    const node = (cls, attr, val, label, g, sr, sel) => `<button type="button" class="ic-tn ${cls} ${sel ? "sel" : ""}" ${attr}="${esc(val)}"><span>${esc(label)}</span><em>${cnt(g, sr)}</em></button>`;
+    const gl = groups.length ? groups : [""];
+    let h = `<div class="ic-tree">` + node("root", "data-ic-tsel", "", "すべて", "", "", !icSel.group && !icSel.src);
+    gl.forEach(g => {
+      const srcsG = Array.from(new Set(cards.filter(c => (c.group || "") === g && c.src).map(c => c.src)));
+      const open = icTreeOpen.has(g) || (icSel.group === g && icSel.src);
+      h += `<div class="ic-tg">` + (srcsG.length > 1 ? `<button type="button" class="ic-tt" data-ic-ttog="${esc(g)}">${open ? "▼" : "▶"}</button>` : `<span class="ic-tt"></span>`)
+        + node("grp", "data-ic-tsel", g, g || "（分野なし）", g, "", icSel.group === g && !icSel.src);
+      if(open && srcsG.length > 1) h += `<div class="ic-tc">` + srcsG.map(sr => node("leaf", "data-ic-tsel", g + "\u0001" + sr, sr, g, sr, icSel.group === g && icSel.src === sr)).join("") + `</div>`;
+      h += `</div>`;
+    });
+    return h + `</div>`;
+  }
   function icMenuHtml(){
     const deck = icDeck(icSel.deckId);
     const cards = icCards[icSel.deckId] || [];
@@ -7791,10 +7816,7 @@
         <div class="ic-opts-title">出題の設定（必要なときだけ）</div>
         <div class="field-label">絞り込み</div>
         <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-filter", filters.map(([v, l]) => [v, `${l}（${icPool({ ...icSel, filter: v }).length}）`]), icSel.filter)}</div>
-        ${groups.length > 1 ? `<div class="field-label">分野</div>
-          <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-group", [["", "すべて"], ...groups.map(g => [g, g])].map(([v, l]) => [v, `${l}（${icPool({ ...icSel, group: v }).length}）`]), icSel.group)}</div>` : ""}
-        ${srcs.length > 1 ? `<div class="field-label">出典</div>
-          <select class="memo" id="ic-src" style="margin:4px 0 8px;"><option value="">すべての出典（${icPool({ ...icSel, src: "" }).length}）</option>${srcs.map(([v, n]) => `<option value="${esc(v)}" ${v === icSel.src ? "selected" : ""}>${esc(v)}（${icPool({ ...icSel, src: v }).length}）</option>`).join("")}</select>` : ""}
+        ${groups.length > 1 || srcs.length > 1 ? `<div class="field-label">分野・出典（タップで選ぶ／▶で開く）</div>${icTreeHtml(cards, groups)}` : ""}
         <div class="field-label">出題数</div>
         <div class="chip-row" style="margin:4px 0;">${icChips("data-ic-limit", [["", "全部"], [String(IC_SAMPLE_SIZE), `${IC_SAMPLE_SIZE}問だけ`]], icSel.limit)}</div>
         <div class="field-label">順序</div>
@@ -7972,6 +7994,8 @@
       else if(d.icDeck){ icSel.deckId = d.icDeck; icSelRestoreDeck(d.icDeck); icSelSave(); renderIchimon(); }
       else if(d.icFilter !== undefined){ icSel.filter = d.icFilter; renderIchimon(); }
       else if(d.icGroup !== undefined){ icSel.group = d.icGroup; renderIchimon(); }
+      else if(d.icTtog !== undefined){ if(icTreeOpen.has(d.icTtog)) icTreeOpen.delete(d.icTtog); else icTreeOpen.add(d.icTtog); renderIchimon(); }
+      else if(d.icTsel !== undefined){ const p = d.icTsel.split("\u0001"); icSel.group = p[0] || ""; icSel.src = p[1] || ""; if(p[1]) icTreeOpen.add(p[0]); icSelSave(); renderIchimon(); }
       else if(d.icOrder){ icSel.order = d.icOrder; renderIchimon(); }
       else if(d.icLimit !== undefined){ icSel.limit = d.icLimit; renderIchimon(); }
       else if(d.icStart){ icStart(); }
