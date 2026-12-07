@@ -7768,6 +7768,7 @@
     { id: "eigo", label: "英語・英文" },
     { id: "other", label: "その他" }
   ];
+  let icOptsClosed = false;   // 選択中のデッキをもう一度タップすると、下の設定を閉じる
   const icTreeOpen = new Set();
   function icTreeHtml(cards, groups){
     const cnt = (g, sr) => { const a = icPool({ ...icSel, group: g, src: sr, filter: "all" }).length, w = icPool({ ...icSel, group: g, src: sr, filter: "wrong" }).length; return `${a}問${w ? `（間違い${w}）` : ""}`; };
@@ -7819,7 +7820,7 @@
       <button type="button" class="ic-deck ic-lp ${d.id === icSel.deckId ? "selected" : ""}" data-cat="${esc(IC_CATS.some(x => x.id === d.cat) ? d.cat : "other")}" data-ic-deck="${esc(d.id)}" data-ic-lp="deck:${esc(d.id)}" ${icCards[d.id] ? "" : "disabled"}>
         <span class="ic-deck-title">${esc(d.title)}</span>
         ${icCards[d.id] ? `<span class="ic-deck-meta">${d.type === "ox" ? "○×" : "めくり"}・${(icCards[d.id] || []).length || d.count || 0}枚</span>` : `<span class="ic-deck-meta">読み込めませんでした</span>`}
-      </button>`+(d.id === icSel.deckId ? optsHtml : "")).join("") + `</div>`;
+      </button>`+(d.id === icSel.deckId && !icOptsClosed ? optsHtml : "")).join("") + `</div>`;
     }).join("");
     return `
       <h2>一問一答</h2>
@@ -7994,7 +7995,7 @@
       if(!t || t.disabled) return;
       const d = t.dataset;
       if(d.icReload){ icLoadDecks(); }
-      else if(d.icDeck){ icSel.deckId = d.icDeck; icSelRestoreDeck(d.icDeck); icSelSave(); renderIchimon(); }
+      else if(d.icDeck){ if(d.icDeck === icSel.deckId){ icOptsClosed = !icOptsClosed; } else { icOptsClosed = false; icSel.deckId = d.icDeck; icSelRestoreDeck(d.icDeck); icSelSave(); } renderIchimon(); }
       else if(d.icFilter !== undefined){ icSel.filter = d.icFilter; renderIchimon(); }
       else if(d.icGroup !== undefined){ icSel.group = d.icGroup; renderIchimon(); }
       else if(d.icTtog !== undefined){ if(icTreeOpen.has(d.icTtog)) icTreeOpen.delete(d.icTtog); else icTreeOpen.add(d.icTtog); renderIchimon(); }
