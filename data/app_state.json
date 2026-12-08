@@ -226,6 +226,12 @@
    ],
    "at": 1796212096619
   },
+  "2026-12-08": {
+   "ids": [
+    "task4"
+   ],
+   "at": 1796695151949
+  },
   "2026-12-04": {
    "ids": [
     "task1",
@@ -345,12 +351,17 @@
     "filter": "all",
     "group": "",
     "src": ""
+   },
+   "gyoseigaku_enshu": {
+    "filter": "all",
+    "group": "行政学史・行政理論・組織理論",
+    "src": ""
    }
   },
-  "deckId": "seiji26_senmon",
+  "deckId": "gyoseigaku_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796646377022
+  "at": 1796695158835
  },
- "updatedAt": "2026-12-08T01:59:10.605Z"
+ "updatedAt": "2026-12-08T02:01:19.882Z"
 }
