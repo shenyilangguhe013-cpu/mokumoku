@@ -2554,7 +2554,7 @@
       el.textContent = `☁ 保存済み ${pad(last.getHours())}:${pad(last.getMinutes())}`;
     }
   }
-  const SYNC_LABELS = { kq:"国際関係の正誤", all:"学習記録", state:"目印と設定", ic:"一問一答", mt:"ミニテスト", toeic:"TOEIC" };
+  const SYNC_LABELS = { kq:"国際関係の正誤", all:"学習記録", state:"目印と設定", ic:"一問一答", mt:"ミニテスト", toeic:"TOEIC", sc:"得点（通し・専門）" };
   function syncLabel(k){ return SYNC_LABELS[k] || k; }
   function syncRetryAll(manual){
     if(manual === true){
@@ -2746,7 +2746,7 @@
     if(tab === "data"){ renderGithubSettings(); renderManualEntry(); fetchProgress(); renderSchedulePhotos(); }
     if(tab === "tasks"){ fetchTodayTasks(); fetchPlan(); if(Date.now() - stateLastPull > 10000) stateSync(); }
     if(tab === "ichimon"){ icPull(false); }
-    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); }
+    if(tab === "score"){ mtMergeRemoteSessions().then(()=>{ try{ renderScore(); }catch(e){} }); scMergeRemote(); scLoadLegacy(); if(enSets == null) enLoadIndex(); }
     if(icLeaveRef){ try{ renderIchimon(); window.scrollTo(0, 0); }catch(e){} }
     try{ toWideApply(); }catch(e){}
     mmSchedule();
@@ -5117,9 +5117,11 @@
     const k = SC_KINDS[scKind];
     if(!scDate) scDate = dateKey(new Date());
     const inputs = k.fields.map(f => `<div class="sc-in"><label>${esc(f)}<small>（${SC_WEIGHT[f]}問）</small></label><div class="sc-step"><button type="button" data-sc-step="-1" data-f="${esc(f)}" aria-label="1減らす">−</button><input type="number" inputmode="numeric" min="0" max="${SC_WEIGHT[f]}" placeholder="0" data-sc-in="${esc(f)}" value="${scDraft[f] == null ? "" : scDraft[f]}"><button type="button" data-sc-step="1" data-f="${esc(f)}" aria-label="1増やす">＋</button></div></div>`).join("");
-    const hist = scLoad().slice().sort((a,b)=> (b.date + b.id).localeCompare(a.date + a.id)).map(s => {
+    const mineIds = new Set(scLoad().map(x => x.id));
+    const histAll = scLoad().map(x => ({ ...x, mine:true })).concat((scLegacy || []).filter(x => !mineIds.has(x.id)).map(x => ({ ...x, mine:false })));
+    const hist = histAll.sort((a,b)=> (b.date + b.id).localeCompare(a.date + a.id)).map(s => {
       let c = 0, t = 0; (s.parts || []).forEach(p => { c += p.correct; t += p.total; });
-      return `<div class="sc-h"><span class="sc-hd">${esc(s.date.slice(5).replace("-","/"))}</span><span>${esc(s.title || "")}　<b>${c}/${t}</b>（${t ? scR1(c/t*100) : 0}%）</span><button type="button" data-sc-del="${esc(s.id)}" class="sc-del${scArm === s.id ? " arm" : ""}">${scArm === s.id ? "本当に削除" : "削除"}</button></div>`;
+      return `<div class="sc-h"><span class="sc-hd">${esc(s.date.slice(5).replace("-","/"))}</span><span>${esc(s.title || "")}　<b>${c}/${t}</b>（${t ? scR1(c/t*100) : 0}%）</span>${s.mine ? `<button type="button" data-sc-del="${esc(s.id)}" class="sc-del${scArm === s.id ? " arm" : ""}">${scArm === s.id ? "本当に削除" : "削除"}</button>` : ""}</div>`;
     }).join("");
     root.innerHTML = `
       <div class="card"><h2>目標との差</h2>
@@ -5132,12 +5134,18 @@
       ${toMockSummaryHtml() ? `<div class="card"><h2>TOEIC 模試の結果</h2>${toMockSummaryHtml()}</div>` : ""}
       <div class="card"><h2>TOEIC Part別の正答率の推移（Listening＋Reading）</h2>${toGrowthHtml([1, 2, 3, 4, 5, 6, 7])}</div>
       ${toHist && toHist.scores && toHist.scores.length ? `<div class="card"><h2>TOEIC 公式スコア（IP・公開）の推移</h2>${toHistHtml()}</div>` : ""}
+      <div class="card"><h2>演習を解く（過去問・模試）</h2><div id="sc-enshu"></div></div>
       <div class="card"><h2>弱点と次の一手</h2>${weak}${thin.length ? `<div class="sc-note">データ不足（5問未満）：${thin.map(esc).join("・")}</div>` : ""}</div>
       <div class="card"><h2>通し・専門の記録</h2>${hist || `<div class="sc-note">まだありません。</div>`}</div>`;
     renderEnshu();
     scApplyScroll();
   }
   async function scPush(){
+    syncSet("sc", "saving", () => scPush().catch(()=>{}));
+    try{ await scPushRaw(); syncSet("sc", "ok"); }
+    catch(e){ syncSet("sc", "error", undefined, e && e.message); throw e; }
+  }
+  async function scPushRaw(){
     const token = requireGithubToken();
     const remote = await getGithubJsonFile(SC_PATH, token);
     const deleted = new Set(scLoadDeleted());
