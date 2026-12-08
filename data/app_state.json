@@ -313,8 +313,8 @@
     "src": ""
    },
    "kenpo_enshu": {
-    "filter": "wrong",
-    "group": "5. 精神的自由",
+    "filter": "unseen",
+    "group": "10. 国会",
     "src": ""
    },
    "eigo_fusen": {
@@ -361,7 +361,7 @@
   "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796696798656
+  "at": 1796711540257
  },
- "updatedAt": "2026-12-08T06:32:01.942Z"
+ "updatedAt": "2026-12-08T06:43:41.362Z"
 }
