@@ -822,7 +822,7 @@
       <div class="card view-hidden" id="plan-month"></div>
       <div class="card" id="data-status-card"></div>
       <div class="card" id="github-save-card"></div>
-      <div class="card" id="minitest-card"></div>
+      <div class="card view-hidden" id="minitest-card"></div>
     </section>
 
     <section class="tab" id="tab-ichimon" data-tab="ichimon">
@@ -6448,6 +6448,8 @@
     const tt = document.getElementById("mttest-card");
     if(tt) tt.innerHTML = mtTestsHtml();
     if(typeof icApplyTab === "function") icApplyTab();
+    el.innerHTML = "";   // 「ミニテストを記録（手入力）」カードは非表示にした(一問一答のミニテスト画面は上で描画済み)
+    return;
     el.innerHTML = `
       <h2>ミニテストを記録（手入力）</h2>
       ${mtSummaryHtml(list)}
