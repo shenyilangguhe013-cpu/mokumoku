@@ -353,15 +353,15 @@
     "src": ""
    },
    "gyoseigaku_enshu": {
-    "filter": "all",
+    "filter": "unseen",
     "group": "行政学史・行政理論・組織理論",
     "src": ""
    }
   },
-  "deckId": "kokusai_enshu",
+  "deckId": "gyoseigaku_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796695408678
+  "at": 1796695535208
  },
- "updatedAt": "2026-12-08T02:03:44.013Z"
+ "updatedAt": "2026-12-08T02:05:50.493Z"
 }
