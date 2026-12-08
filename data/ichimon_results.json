@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-08T02:19:59.813Z",
+  "exportedAt": "2026-12-08T02:26:23.845Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9700,6 +9700,67 @@
         },
         {
           "cardId": "kenpo:52-5",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796696783203_4tgrwz",
+      "date": "2026-12-08",
+      "deckId": "kenpo_enshu",
+      "deckTitle": "憲法 演習(伊藤塾)",
+      "minutes": 6,
+      "rows": [
+        {
+          "cardId": "kenpo:97-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:99-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:93-3",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:88-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:77-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:87-1",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:88-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:90-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:79-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:85-5",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:83-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:98-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:77-4",
           "ok": true
         }
       ]
