@@ -46,7 +46,7 @@
     },
     {
       "id": "kokusai_enshu",
-      "title": "国際関係 演習(伊藤塾)",
+      "title": "国際関係 これで完成演習(伊藤塾)",
       "type": "ox",
       "count": 441,
       "local": true,
@@ -54,7 +54,7 @@
     },
     {
       "id": "kenpo_enshu",
-      "title": "憲法 演習(伊藤塾)",
+      "title": "憲法 これで完成演習(伊藤塾)",
       "type": "ox",
       "count": 532,
       "local": true,
@@ -62,7 +62,7 @@
     },
     {
       "id": "gyoseigaku_enshu",
-      "title": "行政学 演習(伊藤塾)",
+      "title": "行政学 これで完成演習(伊藤塾)",
       "type": "ox",
       "count": 530,
       "local": true,
@@ -70,7 +70,7 @@
     },
     {
       "id": "gyoseigaku_sk_enshu",
-      "title": "行政学 演習 政治国際区分(伊藤塾)",
+      "title": "行政学 これで完成演習 政治国際区分(伊藤塾)",
       "type": "ox",
       "count": 120,
       "local": true,
@@ -78,7 +78,7 @@
     },
     {
       "id": "seijigaku_enshu",
-      "title": "政治学 演習(伊藤塾)",
+      "title": "政治学 これで完成演習(伊藤塾)",
       "type": "ox",
       "count": 545,
       "local": true,
@@ -86,7 +86,7 @@
     },
     {
       "id": "gyoseiho_enshu",
-      "title": "行政法 演習(伊藤塾)",
+      "title": "行政法 これで完成演習(伊藤塾)",
       "type": "ox",
       "count": 956,
       "local": true,
