@@ -2525,8 +2525,12 @@
   /* ============ GitHub保存の状態表示 ============ */
   // 各保存処理が syncSet(キー, 状態, 再試行する関数) で状態を知らせ、ヘッダー右上の小さな表示にまとめる。
   const SYNC = {};
-  function syncSet(key, state, retry){
-    SYNC[key] = { state, retry: retry || (SYNC[key] && SYNC[key].retry), at: new Date() };
+  function syncSet(key, state, retry, msg){
+    const prev = SYNC[key] || {};
+    // 失敗の理由(msg)と、自動でやり直した回数(tries)を覚える。成功したら回数は0に戻す
+    SYNC[key] = { state, retry: retry || prev.retry, at: new Date(),
+      msg: state === "error" ? (msg || prev.msg || "") : "",
+      tries: state === "ok" ? 0 : (prev.tries || 0) };
     renderSyncPill();
     if(typeof renderEvening === "function") try{ renderEvening(); }catch(e){}
   }
@@ -2540,19 +2544,45 @@
     const states = keys.map(k=>SYNC[k].state);
     el.hidden = false;
     el.classList.remove("saving", "error");
-    if(states.includes("error")){ el.classList.add("error"); el.textContent = "⚠ 未保存・タップで再試行"; }
+    if(states.includes("error")){
+      el.classList.add("error"); el.textContent = "⚠ 未保存・タップで再試行";
+      el.title = keys.filter(k=>SYNC[k].state === "error").map(k=>syncLabel(k) + ": " + (SYNC[k].msg || "理由不明")).join("\n");
+    }
     else if(states.includes("saving")){ el.classList.add("saving"); el.textContent = "☁ 保存中…"; }
     else{
       const last = keys.map(k=>SYNC[k].at).sort((a,b)=>b-a)[0];
       el.textContent = `☁ 保存済み ${pad(last.getHours())}:${pad(last.getMinutes())}`;
     }
   }
-  function syncRetryAll(){
+  const SYNC_LABELS = { kq:"国際関係の正誤", all:"学習記録", state:"目印と設定", ic:"一問一答", mt:"ミニテスト", toeic:"TOEIC" };
+  function syncLabel(k){ return SYNC_LABELS[k] || k; }
+  function syncRetryAll(manual){
+    if(manual === true){
+      const bad = Object.keys(SYNC).filter(k=>SYNC[k].state === "error");
+      if(bad.length) showToast("未保存の理由 → " + bad.map(k=>syncLabel(k) + ": " + (SYNC[k].msg || "理由不明")).join(" / "));
+    }
     Object.keys(SYNC).forEach(k=>{
-      if(SYNC[k].state === "error" && SYNC[k].retry){ SYNC[k].state = "saving"; try{ SYNC[k].retry(); }catch(e){} }
+      if(SYNC[k].state === "error" && SYNC[k].retry){ SYNC[k].state = "saving"; try{ const p = SYNC[k].retry(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
     });
     renderSyncPill();
   }
+  // 失敗したままの保存を、自動でやり直す(通信が戻った時・画面に戻った時・45秒おき。1つにつき最大8回)
+  function syncAutoRetry(){
+    if(document.visibilityState === "hidden") return;
+    if(typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if(typeof githubAuthFailed !== "undefined" && githubAuthFailed) return;   // トークン不良は自動では直らない
+    Object.keys(SYNC).forEach(k=>{
+      const x = SYNC[k];
+      if(x.state !== "error" || !x.retry || (x.tries || 0) >= 8) return;
+      x.tries = (x.tries || 0) + 1;
+      x.state = "saving";
+      try{ const p = x.retry(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+    });
+    renderSyncPill();
+  }
+  setInterval(syncAutoRetry, 45000);
+  window.addEventListener("online", () => setTimeout(syncAutoRetry, 1500));
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") setTimeout(syncAutoRetry, 1500); });
 
   /* ============ 試験日までの表示(ヘッダー) ============ */
   function renderExamLine(){
@@ -2915,10 +2945,10 @@
         kqPushAgain = false;
         const token = requireGithubToken();
         let done = false;
-        for(let i = 0; i < 4 && !done; i++){
+        for(let i = 0; i < 6 && !done; i++){
           let sha = kqSha, attempts = kqLoad();
           if(!sha || i > 0){ // 初回で手元にshaが無い時、または競合した時は、GitHub側を読み直して統合する
-            if(i > 0) await new Promise(r=>setTimeout(r, 700 * i));
+            if(i > 0) await new Promise(r=>setTimeout(r, 700 * i + Math.random() * 600));
             const remote = await getGithubJsonFile(KQ_PATH, token);
             attempts = kqMerge((remote && remote.epoch === KQ_EPOCH && remote.attempts) || [], attempts);
             kqSave(attempts);
@@ -2933,7 +2963,7 @@
       }while(kqPushAgain);
       syncSet("kq", "ok");
     }catch(e){
-      syncSet("kq", "error", kqFlush);
+      syncSet("kq", "error", kqFlush, e && e.message);
       showToast("正誤はこの端末に記録しました。GitHub保存は失敗: " + (e && e.message ? e.message : "通信エラー"));
     }finally{ kqPushing = false; }
   }
@@ -2944,7 +2974,7 @@
       const remote = await getGithubJsonFile(KQ_PATH, requireGithubToken());
       if(remote && remote.epoch === KQ_EPOCH && Array.isArray(remote.attempts)){ kqSave(kqMerge(remote.attempts, kqLoad())); kkRenderView(); }
       syncSet("kq", "ok");
-    }catch(e){ syncSet("kq", "error", kqPull); }
+    }catch(e){ syncSet("kq", "error", kqPull, e && e.message); }
   }
 
   /* ---- 取得 ---- */
@@ -4524,8 +4554,8 @@
       showToast(`GitHubに保存しました（${parts.join("・")}）`);
       syncSet("all", "ok");
     }catch(err){
-      syncSet("all", "error", saveAllToGitHub);
       const msg = err && err.message ? err.message : "GitHubへの保存に失敗しました(通信エラー)";
+      syncSet("all", "error", saveAllToGitHub, msg);
       showToast(recordsSaved ? `学習記録は保存しました。タスクのチェックの保存に失敗しました（${msg}）` : msg);
     }finally{
       githubSaving = false;
@@ -4672,12 +4702,14 @@
     ghChain = run.catch(()=>{});
     return run;
   }
-  const GH_PUT_RETRIES = 4;
+  const GH_PUT_RETRIES = 6;
   async function putContentToGitHub(path, base64Content, commitMessage){
     const token = requireGithubToken();
     return ghSerial(async () => {
+      let lastWait = 0;
       for(let attempt = 0; attempt < GH_PUT_RETRIES; attempt++){
-        if(attempt > 0) await new Promise(r => setTimeout(r, 700 * attempt));
+        if(attempt > 0) await new Promise(r => setTimeout(r, 700 * attempt + Math.random() * 600 + (lastWait || 0)));   // 少しずらして待つ(他の端末や自動処理の書き込みとぶつかりにくくする)
+        lastWait = 0;
         const sha = await getGithubSha(path, token);
         const putBody = { message: commitMessage, content: base64Content, branch: GITHUB_SYNC.branch };
         if(sha) putBody.sha = sha;
@@ -4692,7 +4724,12 @@
           throw new Error("通信エラーが発生しました。ネットワーク接続を確認してください");
         }
         if(putRes.status === 200 || putRes.status === 201) return;
-        if((putRes.status === 409 || putRes.status === 422) && attempt < GH_PUT_RETRIES - 1) continue;   // 競合: 読み直してやり直す
+        if((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && attempt < GH_PUT_RETRIES - 1) continue;   // 競合・GitHub側の一時エラー: 読み直してやり直す
+        if(putRes.status === 403 || putRes.status === 429){   // 書き込みが多すぎるときの一時的な制限は、少し長く待ってやり直す
+          const ra = parseInt(putRes.headers.get("retry-after") || "0", 10);
+          let det = ""; try{ det = (await putRes.clone().json()).message || ""; }catch(e){}
+          if((ra || /rate limit|abuse|secondary/i.test(det) || putRes.status === 429) && attempt < GH_PUT_RETRIES - 1){ lastWait = Math.min(ra ? ra * 1000 : 4000, 15000); continue; }
+        }
         throw await githubErrorFromResponse(putRes);
       }
     });
@@ -5503,7 +5540,7 @@
     } else if(action==="start-review"){
       startTodayReview();
     } else if(action==="sync-retry"){
-      syncRetryAll();
+      syncRetryAll(true);
     } else if(action==="kk-resume"){
       const last = kkLastLoad(); if(last) kkOpen(last.n, { y: last.y || 0 });
     } else if(action==="kk-unread-filter"){
@@ -5758,7 +5795,7 @@
       stateLastPull = Date.now();
       syncSet("state", "ok");
     }catch(e){
-      syncSet("state", "error", stateSync);
+      syncSet("state", "error", stateSync, e && e.message);
     }finally{
       stateBusy = false;
       if(stateDirty) statePush();
@@ -5774,7 +5811,7 @@
       const { payload, fromRemote } = await buildMergedExport();
       if(fromRemote > 0){ saveRecords(payload.records.map(r => ({ ...r }))); render(); }
       syncSet("all", "ok");
-    }catch(e){ syncSet("all", "error", recordsPull); }
+    }catch(e){ syncSet("all", "error", recordsPull, e && e.message); }
   }
   async function mtPull(){
     const token = localStorage.getItem(STORAGE.GH_TOKEN);
@@ -5793,7 +5830,7 @@
         if(mtLoad().some(x => !remoteIds.has(x.id) && !deleted.has(x.id))){ await mtPushToGitHub(); return; }
       }
       syncSet("mt", "ok");
-    }catch(e){ syncSet("mt", "error", mtPull); }
+    }catch(e){ syncSet("mt", "error", mtPull, e && e.message); }
   }
   // タスクタブ・部屋タブを開いている間は、他の端末のチェックが届くよう、1分ごとに取り込む
   setInterval(() => { if(document.visibilityState === "visible" && (currentTab === "tasks" || currentTab === "room") && Date.now() - stateLastPull > 45000) stateSync(); }, 15000);
@@ -6437,7 +6474,7 @@
   async function mtPushToGitHub(){
     syncSet("mt", "saving", () => mtPushToGitHub().catch(()=>{}));
     try{ await mtPushToGitHubRaw(); syncSet("mt", "ok"); }
-    catch(e){ syncSet("mt", "error"); throw e; }
+    catch(e){ syncSet("mt", "error", undefined, e && e.message); throw e; }
   }
   async function mtPushToGitHubRaw(){
     const token = requireGithubToken();
@@ -6681,7 +6718,7 @@
       if(remote && icView !== "quiz" && icView !== "result") renderIchimon();
       if(useApi) syncSet("ic", "ok");
     }catch(e){ /* 取り込めなくても、この端末の結果で動く */
-      if(useApi) syncSet("ic", "error", () => icPull(true, true));
+      if(useApi) syncSet("ic", "error", () => icPull(true, true), e && e.message);
     }
   }
   async function icPush(manual){
@@ -6703,7 +6740,7 @@
       if(manual) showToast("一問一答の結果を同期しました");
       if(icView !== "quiz" && icView !== "result") renderIchimon();
     }catch(err){
-      syncSet("ic", "error", () => icPush(true));
+      syncSet("ic", "error", () => icPush(true), err && err.message);
       showToast("一問一答の結果をGitHubに保存できませんでした: " + (err && err.message ? err.message : "通信エラー"));
     }finally{
       icSyncing = false;
@@ -7576,7 +7613,7 @@
         `もくもく部屋: TOEIC記録更新 ${dateKey(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
       toSave(sessions);
       syncSet("toeic", "ok");
-    }catch(e){ syncSet("toeic", "error"); throw e; }
+    }catch(e){ syncSet("toeic", "error", undefined, e && e.message); throw e; }
   }
   async function toPull(){
     const token = localStorage.getItem(STORAGE.GH_TOKEN);
