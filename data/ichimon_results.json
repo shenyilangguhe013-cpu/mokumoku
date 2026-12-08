@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-08T02:01:14.710Z",
+  "exportedAt": "2026-12-08T02:05:22.871Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9566,6 +9566,35 @@
         {
           "cardId": "gyoseigaku:9-5",
           "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796695522157_4bajny",
+      "date": "2026-12-08",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 演習(伊藤塾)",
+      "minutes": 2,
+      "rows": [
+        {
+          "cardId": "kokusai:56-4",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:56-2",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:59-4",
+          "ok": false
+        },
+        {
+          "cardId": "kokusai:53-3",
+          "ok": true
+        },
+        {
+          "cardId": "kokusai:50-2",
+          "ok": true
         }
       ]
     }
