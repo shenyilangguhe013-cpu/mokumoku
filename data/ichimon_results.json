@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-08T02:33:41.567Z",
+  "exportedAt": "2026-12-08T06:52:20.228Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9798,6 +9798,155 @@
         },
         {
           "cardId": "kenpo:47-4",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796712739258_wmndmo",
+      "date": "2026-12-08",
+      "deckId": "kenpo_enshu",
+      "deckTitle": "憲法 これで完成演習(伊藤塾)",
+      "minutes": 20,
+      "rows": [
+        {
+          "cardId": "kenpo:94-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:85-2",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:91-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:92-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:96-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:94-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:84-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:89-4",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:81-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:90-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:90-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:87-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:97-4",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:96-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:91-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:93-5",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:99-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:81-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:99-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:83-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:80-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:98-2",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:94-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:98-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:83-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:96-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:86-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:84-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:77-3",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:85-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:84-4",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:80-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:92-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:84-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:94-2",
           "ok": true
         }
       ]
