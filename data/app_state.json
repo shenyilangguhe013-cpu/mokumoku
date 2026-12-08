@@ -314,7 +314,7 @@
    },
    "kenpo_enshu": {
     "filter": "unseen",
-    "group": "6. 経済的自由",
+    "group": "10. 国会",
     "src": ""
    },
    "eigo_fusen": {
@@ -361,7 +361,7 @@
   "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1796696329655
+  "at": 1796696402690
  },
- "updatedAt": "2026-12-08T02:19:04.680Z"
+ "updatedAt": "2026-12-08T02:20:18.230Z"
 }
