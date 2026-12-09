@@ -8192,7 +8192,7 @@
     pages.forEach(function(L){
       var m = null, hasAns = false, ans = "", hdrTitle = "", mlab = "";
       for(var i = 0; i < L.length; i++){
-        var a = /^問題\s*([０-９]+|[0-9]{1,3}(?![0-9]))/.exec(L[i]);
+        var a = /^問題\s*([０-９]+|[0-9]{1,3}?(?=(?:(?:19|20)[0-9]{2}|平成|令和)[0-9]*年|[^0-9]|$))/.exec(L[i]);
         if(a){ m = num(a[1]); var lb0 = L[i].slice(a[0].length).replace(/正解\s*[１-５1-5]?\s*$/, "").trim(); if(/^(平成|令和)?[0-9０-９]+年/.test(lb0) && lb0.length < 40) mlab = lb0; }
         else if(L[i] === "問題" && i + 1 < L.length && /^[０-９0-9]+$/.test(L[i + 1])){ m = num(L[i + 1]); i++; }
         var b = /正解\s*([１-５1-5])?\s*$/.exec(L[i]);
@@ -8225,15 +8225,20 @@
         if(pos.length === 5){ start = i; idx = pos; }
       }
       var ans = Number(B.ans);
-      if(start < 0 || !(ans >= 1 && ans <= 5)){ bad.push(seq ? cnt : B.n); return; }
+      var imgOpt = false;   // 選択肢が図(画像)の問題: 文字の選択肢が取れないので、ページ画像を見て1〜5の番号で答える形にする
+      if(!(ans >= 1 && ans <= 5)){ bad.push(seq ? cnt : B.n); return; }
+      if(start < 0){ if(B.pg && B.pg.length){ imgOpt = true; start = P.length; idx = []; for(var z0 = 0; z0 < P.length; z0++){ if(/^１([ 　]|$)/.test(P[z0])){ start = z0; break; } } } else { bad.push(seq ? cnt : B.n); return; } }
       var stem = P.slice(0, start).map(function(l, q){ return q && /^([ア-オ][ 　]|（[甲乙丙丁]説）)/.test(l) ? "\n" + l : l; }).join("").trim();
-      var opts = idx.map(function(s, q){ var e = q < 4 ? idx[q + 1] : P.length; return P[s].replace(/^[１-５][ 　]?/, "") + P.slice(s + 1, e).join(""); }).map(function(s){ return s.trim(); });
+      var opts = imgOpt ? ["選択肢１（図を見る）", "選択肢２（図を見る）", "選択肢３（図を見る）", "選択肢４（図を見る）", "選択肢５（図を見る）"] : idx.map(function(s, q){ var e = q < 4 ? idx[q + 1] : P.length; return P[s].replace(/^[１-５][ 　]?/, "") + P.slice(s + 1, e).join(""); }).map(function(s){ return s.trim(); });
       var exp = "", A = B.a;
       for(var z = 0; z < A.length; z++){ var s = A[z]; var lb = /^([１-５])\s*([○×])?\s*$/.exec(s); if(lb){ exp += (exp ? "\n" : "") + lb[1] + " " + (lb[2] ? lb[2] + " " : ""); } else if(/^[○×]$/.test(s)){ exp += s + " "; } else exp += s; }
+      if(!imgOpt && B.pg && B.pg.length && opts.some(function(o){ return !o; })){ imgOpt = true; opts = ["選択肢１（図を見る）", "選択肢２（図を見る）", "選択肢３（図を見る）", "選択肢４（図を見る）", "選択肢５（図を見る）"]; }   // 数式などで選択肢の文字が空になる問題も、ページ画像で出題する
+      if(imgOpt && !stem) stem = "図を見て、最も妥当なものを選ぶ。";
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
       var pr = { no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
       if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
-      if(B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
+      if(imgOpt){ pr.fig = B.pg.slice(0, 3); pr.figOpt = {}; }
+      else if(B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
       out.push(pr);
     });
     return { problems: out, bad: bad };
