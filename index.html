@@ -3410,9 +3410,9 @@
     try{ const r = await fetch("data/briefs/kokusai/kanzen_pages.json", { cache: "no-cache" }); if(r.ok) window.__kzPages = await r.json(); }catch(err){}
     return window.__kzPages || null;
   }
-  function kzPg(q){ if(!q) return ""; const tb = kzTb(q); if(!q.pp && !q.ap) return tb; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>` + tb; }
+  function kzPg(q){ if(!q) return ""; const tb = (q.xfig ? `<div class="kzfig" data-kzfig="${String(q.xfig).replace(/[^\w:]/g, "")}" data-kzlabel="解説ページ"></div>` : "") + kzTb(q); if(!q.pp && !q.ap) return tb; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>` + tb; }
   function kzFig(q){
-    if(q && q.fig) return `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>`;
+    if(q && q.fig) return `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"${q.imgq ? ' data-imgq="1" data-kzlabel="問題ページ"' : ""}></div>`;
     if(q && q.kz && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表は|表に|表を|表中|[上下右左前次]の表/.test(String(q.stem || "") + (q.options || []).join(""))) return `<p class="config-note" style="color:var(--danger);margin:4px 0 8px;">⚠ この問題の図・表は、この端末にまだありません。「その他」→「これで完成」で、この科目のPDFを入れ直すと表示されます。</p>`;
     return "";
   }
@@ -6191,7 +6191,7 @@
               if(q.stem) return q;
               const p = byNo[q.kz];
               if(!p) return Object.assign({}, q, { stem: "【この端末に「これで完成」の問題が未取り込みです】「データ」画面で問題ファイルを選ぶと、ここに問" + q.kz + "が表示されます。", options: [], answer: "", explain: "" });
-              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
+              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", imgq: !!(p.fig && p.imgq), xfig: p.xfig ? j.kanzen + ":x:" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
             });
             qs = qs.map(q => Object.assign({}, q, { kzbank: j.kanzen }));
           }
@@ -8203,6 +8203,7 @@
       var B = blocks[cur];
       if(L.pno){ var isA = hasAns || kind === "a", key = isA ? "ap" : "pp"; B[key] = B[key] || []; if(B[key].indexOf(L.pno) < 0) B[key].push(L.pno); }
       if(!(hasAns || kind === "a") && L.pg){ B.pg = B.pg || []; if(B.pg.indexOf(L.pg) < 0) B.pg.push(L.pg); if(L.optFrac != null) (B.opt = B.opt || {})[L.pg] = L.optFrac; }
+      if((hasAns || kind === "a") && L.pg){ B.apg = B.apg || []; if(B.apg.indexOf(L.pg) < 0) B.apg.push(L.pg); }
       if(hasAns && ans) B.ans = ans;
       var lines = L.filter(function(s){ return !JUNK.test(s) && !/^問題\s*[０-９0-9]*/.test(s) && !/^正解/.test(s) && !/^国家.{1,3}種\s*平成/.test(s) && !/^(令和|平成)\s*[０-９0-9]+\s*年/.test(s); });
       if(hasAns || kind === "a"){
@@ -8237,8 +8238,12 @@
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
       var pr = { no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
       if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
-      if(imgOpt){ pr.fig = B.pg.slice(0, 3); pr.figOpt = {}; }
-      else if(B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
+      if(imgOpt || (B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join("")))){
+        // 問題ページ(問題文・図表・選択肢)を、そのまま写真にして出す。答えは番号ボタンで選ぶ。解説ページも写真にする
+        pr.fig = B.pg.slice(0, 3); pr.figOpt = {}; pr.imgq = true;
+        pr.options = ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"];
+        if(B.apg && B.apg.length) pr.apg = B.apg.slice(0, 3);
+      }
       out.push(pr);
     });
     return { problems: out, bad: bad };
@@ -8260,7 +8265,7 @@
   function figClear(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var tx = d.transaction(FST, "readwrite"), st = tx.objectStore(FST), rq = st.openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0) c.delete(); c.continue(); } }; tx.oncomplete = function(){ res(); }; tx.onerror = function(){ res(); }; }); }); }
   function figPut(key, imgs){ return fdb().then(function(d){ return new Promise(function(res, rej){ var tx = d.transaction(FST, "readwrite"); tx.objectStore(FST).put(imgs, key); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; }); }); }
   window.kanzenFigGet = function(key){ return fdb().then(function(d){ return new Promise(function(res){ var rq = d.transaction(FST).objectStore(FST).get(key); rq.onsuccess = function(){ res(rq.result || null); }; rq.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); };
-  function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
+  function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0 && String(c.key).indexOf(":x:") < 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
   function renderFigs(doc, bankId, problems, onProg){
     var list = problems.filter(function(q){ return q.fig && q.fig.length; }), cache = {}, p = figClear(bankId), done = 0;
     function pageImg(n, cut){ var k = n + "|" + (cut == null ? "" : cut.toFixed(3)); if(cache[k]) return Promise.resolve(cache[k]);
@@ -8268,10 +8273,21 @@
         return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){
           var y0 = Math.round(vp.height * 0.115), y1 = Math.round(vp.height * (cut != null ? cut : 0.93)); if(y1 - y0 < 40) y1 = Math.round(vp.height * 0.93);
           var c2 = document.createElement("canvas"); c2.width = vp.width; c2.height = y1 - y0; var cx = c2.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c2.width, c2.height); cx.drawImage(cv, 0, y0, vp.width, y1 - y0, 0, 0, vp.width, y1 - y0);
+          if(cut == null){   // 下の余白(と、ページ下端の罫線)を切り詰める。本文の最後の行から少しだけ残す
+            try{ var W = c2.width, H2 = c2.height, dat = cx.getImageData(0, 0, W, H2).data, last = -1;
+              for(var yy = H2 - 1; yy >= 0; yy--){ var dk = 0; for(var xx = 0; xx < W; xx += 2){ if(dat[(yy * W + xx) * 4] < 150) dk++; } var fr = dk / (W / 2); if(fr > 0 && fr <= 0.6){ last = yy; break; } }
+              if(last > 40 && last + 30 < H2){ var c3 = document.createElement("canvas"); c3.width = W; c3.height = last + 30; c3.getContext("2d").drawImage(c2, 0, 0); return (cache[k] = c3.toDataURL("image/jpeg", 0.72)); }
+            }catch(e){}
+          }
           return (cache[k] = c2.toDataURL("image/jpeg", 0.72)); }); }); }
     list.forEach(function(q){ p = p.then(function(){ var imgs = [], q2 = Promise.resolve();
       q.fig.forEach(function(n){ q2 = q2.then(function(){ var c = q.figOpt && q.figOpt[n] != null ? q.figOpt[n] : null; return pageImg(n, c).then(function(u){ imgs.push(u); }); }); });
-      return q2.then(function(){ return figPut(bankId + ":" + q.no, imgs); }).then(function(){ done++; if(onProg) onProg(done, list.length); }); }); });
+      return q2.then(function(){ return figPut(bankId + ":" + q.no, imgs); }).then(function(){
+        if(!(q.imgq && q.apg && q.apg.length)) return;
+        var xi = [], q3 = Promise.resolve();
+        q.apg.forEach(function(n){ q3 = q3.then(function(){ return pageImg(n, null).then(function(u){ xi.push(u); }); }); });
+        return q3.then(function(){ return figPut(bankId + ":x:" + q.no, xi); });
+      }).then(function(){ done++; if(onProg) onProg(done, list.length); }); }); });
     return p.then(function(){ return list.length; });
   }
   /* 問題画面の .kzfig に図を差し込む(ミニテスト・復習などの再描画にも追従) */
@@ -8280,7 +8296,8 @@
       var els = (root.querySelectorAll ? root.querySelectorAll(".kzfig:not([data-done])") : []);
       Array.prototype.forEach.call(els, function(e){ e.setAttribute("data-done", "1"); window.kanzenFigGet(e.getAttribute("data-kzfig")).then(function(imgs){
         if(!imgs || !imgs.length) return;
-        e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">図：タップで拡大</div>';
+        e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">' + (e.getAttribute("data-kzlabel") || "図") + '：タップで拡大</div>';
+        if(e.getAttribute("data-imgq")){ var ps = e.previousElementSibling; if(ps && /(^|\s)(mt-stem|kk-q)(\s|$)/.test(ps.className)) ps.style.display = "none"; }   // 写真に問題文が写っているので、文字の問題文は隠す
         e.onclick = function(ev){ var t = ev.target; if(!t || t.tagName !== "IMG") return; var o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);overflow:auto;-webkit-overflow-scrolling:touch"; o.innerHTML = '<img src="' + t.src + '" style="width:200%;max-width:none;background:#fff">'; o.onclick = function(){ o.remove(); }; document.body.appendChild(o); };
       }); });
     }
@@ -8338,7 +8355,7 @@
         readPdf(file).then(function(pages){
           var r = parseKanzen(pages);
           if(!r.problems.length) throw new Error("問題を読み取れませんでした");
-          var probs = r.problems.map(function(q){ var o = {}; for(var k in q){ if(k !== "figOpt") o[k] = q[k]; } o.fig = !!(q.fig && q.fig.length); return o; });
+          var probs = r.problems.map(function(q){ var o = {}; for(var k in q){ if(k !== "figOpt" && k !== "apg") o[k] = q[k]; } o.fig = !!(q.fig && q.fig.length); o.xfig = !!(q.imgq && q.apg && q.apg.length); return o; });
           localStorage.setItem(B.key, JSON.stringify({ version: 1, title: B.label, count: probs.length, problems: probs }));
           try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}
           var nf = r.problems.filter(function(q){ return q.fig && q.fig.length; }).length;
