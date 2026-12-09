@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-08T06:52:20.228Z",
+  "exportedAt": "2026-12-09T05:05:57.959Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9947,6 +9947,71 @@
         },
         {
           "cardId": "kenpo:94-2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796792591830_vtr66f",
+      "date": "2026-12-09",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:44-2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796792614472_v85lqu",
+      "date": "2026-12-09",
+      "deckId": "kiso_jiji",
+      "deckTitle": "基礎能力 時事 一問一答（10/4本試験・26春模試）",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kiso:26春Ⅰ-26-3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796792647651_8qlj55",
+      "date": "2026-12-09",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:48-2",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796792661274_p2zfbv",
+      "date": "2026-12-09",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:46-1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796792684391_mh95r3",
+      "date": "2026-12-09",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:49-1",
           "ok": true
         }
       ]
