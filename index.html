@@ -3411,7 +3411,11 @@
     return window.__kzPages || null;
   }
   function kzPg(q){ if(!q) return ""; const tb = kzTb(q); if(!q.pp && !q.ap) return tb; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>` + tb; }
-  function kzFig(q){ return q && q.fig ? `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>` : ""; }
+  function kzFig(q){
+    if(q && q.fig) return `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"></div>`;
+    if(q && q.kz && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表は|表に|表を|表中|[上下右左前次]の表/.test(String(q.stem || "") + (q.options || []).join(""))) return `<p class="config-note" style="color:var(--danger);margin:4px 0 8px;">⚠ この問題の図・表は、この端末にまだありません。「その他」→「これで完成」で、この科目のPDFを入れ直すと表示されます。</p>`;
+    return "";
+  }
   // ミニテスト(問題つき)の復習1問。選択肢のある問題は選んで答え、ない問題は答えを見て「覚えた／まだ」で判定する
   function rvRenderMt(el, head, nextBtn, it){
     const f = rvMtFind(it.id);
