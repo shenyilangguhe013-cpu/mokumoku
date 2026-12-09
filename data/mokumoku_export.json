@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-08T14:57:00.196Z",
+  "exportedAt": "2026-12-09T04:56:12.254Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -3274,6 +3274,20 @@
       "subject": "文章理解",
       "startedAt": "2026-12-08T14:33:00.164Z",
       "endedAt": "2026-12-08T14:57:00.164Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_mt_mt_1796792169637_c3m2cx",
+      "date": "2026-12-09",
+      "type": "qualification",
+      "plannedMinutes": 22,
+      "actualMinutes": 22,
+      "note": "ミニテスト水曜A",
+      "subject": "ミニテスト",
+      "startedAt": "2026-12-09T03:00:00.000Z",
+      "endedAt": "2026-12-09T03:22:00.000Z",
       "completedNatural": true,
       "completedUnits": 0,
       "reviewTags": []
