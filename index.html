@@ -8229,7 +8229,7 @@
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
       var pr = { no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
       if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
-      if(B.pg && /図|グラフ|地図|下の表|次の表|表のよう|別表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
+      if(B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join(""))){ pr.fig = B.pg.slice(0, 3); pr.figOpt = B.opt || {}; }
       out.push(pr);
     });
     return { problems: out, bad: bad };
