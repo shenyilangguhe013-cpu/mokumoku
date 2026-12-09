@@ -149,13 +149,6 @@
    "file": "20261205_kaitoshi_suuteki.json"
   },
   {
-   "id": "20261207A_kenpo",
-   "date": "2026-12-09",
-   "name": "水曜A",
-   "title": "憲法（これで完成）・10問",
-   "file": "20261207A_kenpo.json"
-  },
-  {
    "id": "20261207B_suuteki",
    "date": "2026-12-12",
    "name": "土曜B",
@@ -182,6 +175,13 @@
    "name": "解き直し",
    "title": "数的処理（これで完成）・4問",
    "file": "20261209_kaitoshi_suuteki.json"
+  },
+  {
+   "id": "20261209A_kenpo",
+   "date": "2026-12-09",
+   "name": "水曜A",
+   "title": "憲法（これで完成）・10問",
+   "file": "20261209A_kenpo.json"
   }
  ]
 }
