@@ -5237,17 +5237,18 @@
     document.querySelectorAll("#sc-enshu [data-en-pdfrow]").forEach(row => {
       const id = row.dataset.enPdfrow, m = (enSets || []).find(x => x.pdf && x.pdf.id === id), st = row.querySelector(".en-pdfst");
       if(!m || !st || typeof window.enshuPdfCount !== "function") return;
-      window.enshuPdfCount(id).then(n => { st.textContent = n ? `問題PDF：取り込み済み（${n}ページ）` : "問題PDF：未取り込み（取り込むと回答中に問題が見られます）"; });
+      window.enshuPdfCount(id).then(n => { st.textContent = n ? `問題ページ：この端末に保存済み（${n}ページ）` : "問題ページ：未取得（演習を開くと自動で取得されます）"; });
     });
   }
   function enPageHydrate(cur){
     const box = document.querySelector("#sc-enshu [data-en-pgq]"); if(!box) return;
     const pgs = Array.isArray(cur.pg) ? cur.pg : [cur.pg], n0 = cur.n;
-    Promise.all(pgs.map(p => window.kanzenFigGet("enshu:" + enSet.pdf.id + ":" + p))).then(arr => {
+    const tok = localStorage.getItem(STORAGE.GH_TOKEN);
+    Promise.all(pgs.map(p => window.kanzenFigGet("enshu:" + enSet.pdf.id + ":" + p).then(a => a || (tok ? window.enshuPageFetch(enSet.pdf.id, p, tok).catch(() => null) : null)))).then(arr => {
       if(!document.body.contains(box) || enCur !== n0) return;
       const imgs = arr.filter(a => a && a[0]).map(a => a[0]);
       box.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="第${n0}問の問題ページ" data-en-zoom="1">`).join("") + `<div class="sc-note" style="margin:2px 0 0">タップで拡大・もう一度タップで戻る</div>`
-        : `<div class="sc-note">この端末に問題PDFが入っていません。演習の一覧で「PDFを取り込む」を押してください。</div>`;
+        : `<div class="sc-note">問題ページを取得できませんでした（通信かGitHubトークンの権限を確認してください）。手元のPDFを使う場合は、演習の一覧で「PDFを取り込む」を押してください。</div>`;
     });
   }
   function renderScoreTop(){ /* 結果を上のグラフ類にも反映する */ const keep = enStage; renderScore(); enStage = keep; renderEnshu(); }
@@ -8326,6 +8327,13 @@
           .then(function(){ ok++; done++; if(onProg) onProg(done, pages.length); }); }); });
       return p.then(function(){ return { pdfPages: doc.numPages, saved: ok }; });
     });
+  };
+  /* 非公開リポジトリ(mokumoku-private)から問題ページ画像を取り、この端末に保存する。トークンはGitHub同期で設定済みのもの */
+  window.enshuPageFetch = function(pdfId, page, token){
+    return fetch("https://api.github.com/repos/shenyilangguhe013-cpu/mokumoku-private/contents/enshu/" + pdfId + "/" + page + ".jpg", { headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" } })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+      .then(function(b){ return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(b); }); })
+      .then(function(u){ return figPut("enshu:" + pdfId + ":" + page, [u]).then(function(){ return [u]; }); });
   };
   window.enshuPdfCount = function(pdfId){ return figCount("enshu:" + pdfId); };
   function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0 && String(c.key).indexOf(":x:") < 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
