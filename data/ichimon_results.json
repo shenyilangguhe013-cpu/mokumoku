@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-10T04:45:07.144Z",
+  "exportedAt": "2026-12-10T04:51:43.649Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10164,6 +10164,71 @@
         {
           "cardId": "kenpo:93-2",
           "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796878125978_zava61",
+      "date": "2026-12-10",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:48-4",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796878165202_f48jty",
+      "date": "2026-12-10",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:46-3",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796878237889_zsgdty",
+      "date": "2026-12-10",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:10",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796878252660_zq27pi",
+      "date": "2026-12-10",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:15",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796878272268_p3b895",
+      "date": "2026-12-10",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:32-3",
+          "ok": true
         }
       ]
     }
