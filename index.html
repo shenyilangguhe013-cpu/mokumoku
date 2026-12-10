@@ -6191,7 +6191,8 @@
               if(q.stem) return q;
               const p = byNo[q.kz];
               if(!p) return Object.assign({}, q, { stem: "【この端末に「これで完成」の問題が未取り込みです】「データ」画面で問題ファイルを選ぶと、ここに問" + q.kz + "が表示されます。", options: [], answer: "", explain: "" });
-              return Object.assign({}, q, { stem: p.stem, options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", imgq: !!(p.fig && p.imgq), xfig: p.xfig ? j.kanzen + ":x:" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
+              const broken = !p.fig && typeof window.kanzenGarbled === "function" && window.kanzenGarbled(p);   // 修正前に取り込んだ数式の問題
+              return Object.assign({}, q, { stem: p.stem + (broken ? "\n⚠ 数式が文字化けしています。「その他」の「これで完成」で、PDFを入れ直してください。" : ""), options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", imgq: !!(p.fig && p.imgq), xfig: p.xfig ? j.kanzen + ":x:" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
             });
             qs = qs.map(q => Object.assign({}, q, { kzbank: j.kanzen }));
           }
@@ -8187,6 +8188,9 @@
     return rows.map(function(r){ r.it.sort(function(a, b){ return a.x - b.x; }); return r.it.map(function(i){ return i.s; }).join("").replace(/\s+/g, " ").trim(); }).filter(Boolean);
   }
   var JUNK = /^(伊 ?藤 ?塾|公務員試験対策講座|国家総合職|数的処理|[憲法 ]{1,4}|(Date)+|\/+|［MEMO］|-\s*[0-9０-９]+\s*-|[ivx]+)$/;
+  // PDFの数式フォントは、文字として読むと別の文字(オリヤー文字など)に化け、分数の上下の並びも崩れる
+  var GARBLED = /[\u0B00-\u0B7F\uE000-\uF8FF\uFFFD]|\uD834[\uDF00-\uDF56]/;
+  window.kanzenGarbled = function(p){ return GARBLED.test(String(p.stem || "") + (p.options || []).join("")); };
   function parseKanzen(pages){
     var blocks = {}, order = [], cur = null, kind = "";
     pages.forEach(function(L){
@@ -8240,9 +8244,11 @@
       if(!imgOpt && B.pg && B.pg.length && opts.some(function(o){ return !o; })){ imgOpt = true; opts = ["選択肢１（図を見る）", "選択肢２（図を見る）", "選択肢３（図を見る）", "選択肢４（図を見る）", "選択肢５（図を見る）"]; }   // 数式などで選択肢の文字が空になる問題も、ページ画像で出題する
       if(imgOpt && !stem) stem = "図を見て、最も妥当なものを選ぶ。";
       if(!stem || opts.some(function(o){ return !o; })){ bad.push(seq ? cnt : B.n); return; }
+      var garbled = !!(B.pg && B.pg.length) && GARBLED.test(stem + opts.join(""));
+      if(garbled && GARBLED.test(exp)) exp = "解説は写真で確認する。";
       var pr = { src: B.lab || "", orig: anyLab && !B.lab, no: seq ? cnt : Number(B.n), topic: seq ? (B.lab + " 問題" + B.n) : (B.title || ""), stem: stem, options: opts, ans: ans, exp: exp.trim() };
       if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
-      if(imgOpt || (B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join("")))){
+      if(imgOpt || garbled || (B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join("")))){
         // 問題ページ(問題文・図表・選択肢)を、そのまま写真にして出す。答えは番号ボタンで選ぶ。解説ページも写真にする
         pr.fig = B.pg.slice(0, 3); pr.figOpt = {}; pr.imgq = true;
         pr.options = ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"];
