@@ -5,6 +5,7 @@
 JSONの形式は data/minitests/README.md を参照。トークンは表示しない。
 GitHubへはAPIで反映する(.git-credentials のトークンを使う)。同じidは上書き、index.jsonは追記して日付順に並べる。"""
 import re, os, sys, json, base64, urllib.request, urllib.parse
+from garbled import find as find_garbled
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = 'shenyilangguhe013-cpu/mokumoku'
 FIELDS = {"数的処理": ["判断推理", "数的推理", "資料解釈"], "文章理解": ["現代文", "英文"], "人文科学": ["日本史", "世界史"],
@@ -34,6 +35,7 @@ def validate(doc):
         if not q.get("explain"): errs.append("q%d: explain がありません" % n)
         s, f = q.get("subject"), q.get("field")
         if s not in FIELDS or f not in FIELDS[s]: errs.append("q%d: subject/field が分野表にありません: %r/%r" % (n, s, f))
+        errs += ["q%d: 文字化け %s" % (n, e) for e in find_garbled(q)]
     return errs
 
 def token():

@@ -8226,7 +8226,9 @@
   }
   var JUNK = /^(伊 ?藤 ?塾|公務員試験対策講座|国家総合職|数的処理|[憲法 ]{1,4}|(Date)+|\/+|［MEMO］|-\s*[0-9０-９]+\s*-|[ivx]+)$/;
   // PDFの数式フォントは、文字として読むと別の文字(オリヤー文字など)に化け、分数の上下の並びも崩れる
-  var GARBLED = /[\u0B00-\u0B7F\uE000-\uF8FF\uFFFD]|\uD834[\uDF00-\uDF56]/;
+  // 化け方は文字フォントごとに違うので、「日本語の教材で使う文字」の範囲の外を、すべて文字化けとみなす(scripts/garbled.py と同じ範囲)
+  var GARBLED = /[^\t\n\r\u0020-\u007E\u00A0-\u024F\u0370-\u04FF\u2000-\u27BF\u2900-\u2BFF\u2E80-\u2FDF\u3000-\u30FF\u3200-\u9FFF\uF900-\uFAFF\uFE00-\uFE4F\uFF00-\uFFEF\u{1D400}-\u{1D7FF}\u{1F000}-\u{1FAFF}\u{20000}-\u{3FFFF}]/u;
+  window.garbledText = function(v){ if(typeof v === "string") return GARBLED.test(v); if(v && typeof v === "object") return Object.keys(v).some(function(k){ return window.garbledText(v[k]); }); return false; };
   window.kanzenGarbled = function(p){ return GARBLED.test(String(p.stem || "") + (p.options || []).join("")); };
   function parseKanzen(pages){
     var blocks = {}, order = [], cur = null, kind = "";
@@ -8382,6 +8384,7 @@
             var o = JSON.parse(r.result);
             if(!o || !o.decks || !Object.keys(o.decks).length) throw new Error("デッキが見つかりません");
             Object.keys(o.decks).forEach(function(k){ if(!Array.isArray(o.decks[k].cards)) throw new Error(k + " の形式が違います"); });
+            Object.keys(o.decks).forEach(function(k){ if(window.garbledText(o.decks[k])) throw new Error(k + " に文字化けがあります(数式など)。作り直してください"); });
             msg.textContent = "保存しています…";
             dkPut(o).then(function(){
               try{ if(typeof icLoadDecks === "function") icLoadDecks(); }catch(e){}
@@ -8437,6 +8440,7 @@
             for(var i = 0; i < ps.length; i++){
               var p = ps[i];
               if(!p || typeof p.no !== "number" || typeof p.stem !== "string" || !Array.isArray(p.options) || p.options.length !== 5 || !(p.ans >= 1 && p.ans <= 5)) throw new Error("形式が違います（" + (i + 1) + "番目）");
+              if(window.kanzenGarbled(p) && !p.fig) throw new Error("問" + p.no + "の数式が文字化けしています。完成テキストのPDFから取り込んでください");
             }
             localStorage.setItem(B.key, JSON.stringify(o));
             try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}

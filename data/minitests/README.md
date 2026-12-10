@@ -51,6 +51,7 @@
 - 問題番号 `kz` が `kanzen_pages.json` に無い（1〜101の範囲外）ときは何も出ない。範囲を広げるときは、先に `kanzen_pages.json` に対応を足す。
 
 ## 5. 確認
+- **文字化けの検査**：問題・デッキのJSONは、作ったら必ず `python3 scripts/garbled.py <ファイル>` を通し、0件にする。PDFから抜いた数式(分数・根号など)は、化けなくても並びが崩れるので、PDFのページ画像と見比べる。数式が多い問題は文字にせず画像で出す。
 - JSONとして正しいか（`python3 -m json.tool`）。
 - `index.json` の `file` が実在するか。
 - 変更をコミットして `main` にpushする（GitHub Pagesに数分で反映）。
