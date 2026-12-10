@@ -791,6 +791,11 @@
   #toast.show{opacity:1;}
 
   .hidden{display:none !important;}
+.en-pdf{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:-2px 0 10px;padding:0 4px;font-size:12px;opacity:.85}
+.en-pdfbtn{border:1px solid currentColor;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.en-pg{margin:0 0 8px;max-height:60vh;overflow:auto;border:1px solid rgba(128,128,128,.3);border-radius:8px;background:#fff}
+.en-pg img{display:block;width:100%;height:auto}
+.en-pg img.zoomed{width:220%;max-width:none}
 </style>
 </head>
 <body>
@@ -5228,13 +5233,31 @@
     const sec = Array.isArray(tb.s) && tb.s[0] ? `節：${esc(tb.s[0])}${tb.s[1] ? " " + lk(tb.s[1]) : ""}　` : "";
     return `<div class="en-tb">📖 ${BN}　${sec}${tb.b === "gyoseiho" ? "解説" : "該当"} ${tb.p.map(lk).join("、")}${tb.b === "gyoseiho" ? "" : "　※近い箇所"}</div>`;
   }
+  function enPdfStatus(){
+    document.querySelectorAll("#sc-enshu [data-en-pdfrow]").forEach(row => {
+      const id = row.dataset.enPdfrow, m = (enSets || []).find(x => x.pdf && x.pdf.id === id), st = row.querySelector(".en-pdfst");
+      if(!m || !st || typeof window.enshuPdfCount !== "function") return;
+      window.enshuPdfCount(id).then(n => { st.textContent = n ? `問題PDF：取り込み済み（${n}ページ）` : "問題PDF：未取り込み（取り込むと回答中に問題が見られます）"; });
+    });
+  }
+  function enPageHydrate(cur){
+    const box = document.querySelector("#sc-enshu [data-en-pgq]"); if(!box) return;
+    const pgs = Array.isArray(cur.pg) ? cur.pg : [cur.pg], n0 = cur.n;
+    Promise.all(pgs.map(p => window.kanzenFigGet("enshu:" + enSet.pdf.id + ":" + p))).then(arr => {
+      if(!document.body.contains(box) || enCur !== n0) return;
+      const imgs = arr.filter(a => a && a[0]).map(a => a[0]);
+      box.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="第${n0}問の問題ページ" data-en-zoom="1">`).join("") + `<div class="sc-note" style="margin:2px 0 0">タップで拡大・もう一度タップで戻る</div>`
+        : `<div class="sc-note">この端末に問題PDFが入っていません。演習の一覧で「PDFを取り込む」を押してください。</div>`;
+    });
+  }
   function renderScoreTop(){ /* 結果を上のグラフ類にも反映する */ const keep = enStage; renderScore(); enStage = keep; renderEnshu(); }
   function renderEnshu(){
     const host = document.getElementById("sc-enshu"); if(!host) return;
     if(enSets == null){ host.innerHTML = `<div class="sc-note">読み込み中…</div>`; return; }
     if(enStage === "list"){
-      host.innerHTML = enSets.length ? `<div class="sc-note" style="margin:0 0 8px">問題は手元の紙・PDFで解き、ここでは回答番号だけを1問めから入力します。</div>` + enSets.map(m => `<button type="button" class="en-set" data-en-open="${esc(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.date || "")}　${m.count}問</span>${m.note ? `<span class="en-note">${esc(m.note)}</span>` : ""}</button>`).join("")
+      host.innerHTML = enSets.length ? `<div class="sc-note" style="margin:0 0 8px">問題は手元の紙・PDFで解き、ここでは回答番号だけを1問めから入力します。</div>` + enSets.map(m => `<button type="button" class="en-set" data-en-open="${esc(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.date || "")}　${m.count}問</span>${m.note ? `<span class="en-note">${esc(m.note)}</span>` : ""}</button>${m.pdf ? `<div class="en-pdf" data-en-pdfrow="${esc(m.pdf.id)}"><span class="en-pdfst">問題PDF：確認中…</span><label class="en-pdfbtn">PDFを取り込む<input type="file" accept="application/pdf" data-en-file="${esc(m.id)}" hidden></label></div>` : ""}`).join("")
         : `<div class="sc-note">取り込み済みの演習はまだありません。Claudeに問題（と解説）のPDF・写真を渡すと、ここに並びます。</div>`;
+      enPdfStatus();
       return;
     }
     const q = enSet.questions, choices = enSet.choices || 5;
@@ -5242,12 +5265,14 @@
       const cur = q.find(x => x.n === enCur) || q[0], done = Object.keys(enAns).length;
       host.innerHTML = `<div class="en-head"><b>${esc(enSet.title)}</b><span>${done}/${q.length}問 入力済み</span></div>
         <div class="en-prog"><i style="width:${done/q.length*100}%"></i></div>
+        ${enSet.pdf && cur.pg ? `<div class="en-pg" data-en-pgq="${cur.n}"><div class="sc-note">問題ページを読み込み中…</div></div>` : ""}
         <div class="en-q">第${cur.n}問<small>${esc(cur.field || "")}</small></div>
         <div class="en-ch">${[...Array(choices)].map((_,i) => `<button type="button" data-en-pick="${i+1}" class="${enAns[cur.n] === i+1 ? "on" : ""}">${i+1}</button>`).join("")}</div>
         <div class="en-nav"><button type="button" data-en-go="${cur.n-1}" ${cur.n <= 1 ? "disabled" : ""}>← 前へ</button><button type="button" data-en-skip="1">わからない・飛ばす</button><button type="button" data-en-go="${cur.n+1}" ${cur.n >= q.length ? "disabled" : ""}>次へ →</button></div>
         <div class="en-dots">${q.map(x => `<button type="button" data-en-go="${x.n}" class="${x.n === cur.n ? "cur" : ""}${enAns[x.n] != null ? " ans" : ""}">${x.n}</button>`).join("")}</div>
         <button type="button" class="btn primary block" data-en-grade="1" style="margin-top:10px;">採点して分析する</button>
         <button type="button" class="btn ghost block" data-en-back="1" style="margin-top:6px;">やめる（入力は破棄）</button>`;
+      enPageHydrate(cur);
       return;
     }
     const r = enResult, pct = scR1(r.c/r.n*100);
@@ -5273,6 +5298,8 @@
       else if(d.enBack){ enStage = "list"; enSet = null; enResult = null; renderEnshu(); }
       return;
     }
+    const zm = e.target.closest("#sc-enshu [data-en-zoom]");
+    if(zm){ zm.classList.toggle("zoomed"); return; }
     const pt = e.target.closest("#score-root [data-sc-pt]");
     if(pt){ scTipI = +pt.dataset.scPt; const el = document.getElementById("sc-tip"); if(el && scPts[scTipI]) el.innerHTML = scTipText(scPts[scTipI]); return; }
     const t = e.target.closest("#score-root [data-sc-kind],#score-root [data-sc-chart],#score-root [data-sc-step],#score-root [data-sc-save],#score-root [data-sc-del]");
@@ -5289,6 +5316,16 @@
       scSaveLocal(scLoad().filter(s => s.id !== id)); renderScore();
       scPush().catch(()=>{});
     }
+  });
+  document.addEventListener("change", e => {
+    const f = e.target && e.target.dataset && e.target.dataset.enFile; if(!f) return;
+    const m = (enSets || []).find(x => x.id === f), file = e.target.files && e.target.files[0]; if(!m || !m.pdf || !file) return;
+    const st = e.target.closest(".en-pdf").querySelector(".en-pdfst");
+    st.textContent = "取り込み中… 0/" + m.pdf.pages.length;
+    window.enshuPdfImport(file, m.pdf.id, m.pdf.pages, (d, t) => { st.textContent = `取り込み中… ${d}/${t}`; })
+      .then(r => { st.textContent = r.saved ? `取り込み済み（${r.saved}ページ）` : "ページを取り込めませんでした（PDFが違う可能性）"; })
+      .catch(err => { st.textContent = "取り込みに失敗：" + (err && err.message || ""); });
+    e.target.value = "";
   });
   document.addEventListener("input", e => {
     if(e.target.dataset && e.target.dataset.scIn){ scDraft[e.target.dataset.scIn] = e.target.value; }
@@ -8275,6 +8312,18 @@
   function figClear(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var tx = d.transaction(FST, "readwrite"), st = tx.objectStore(FST), rq = st.openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0) c.delete(); c.continue(); } }; tx.oncomplete = function(){ res(); }; tx.onerror = function(){ res(); }; }); }); }
   function figPut(key, imgs){ return fdb().then(function(d){ return new Promise(function(res, rej){ var tx = d.transaction(FST, "readwrite"); tx.objectStore(FST).put(imgs, key); tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); }; }); }); }
   window.kanzenFigGet = function(key){ return fdb().then(function(d){ return new Promise(function(res){ var rq = d.transaction(FST).objectStore(FST).get(key); rq.onsuccess = function(){ res(rq.result || null); }; rq.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); };
+  /* 演習(得点タブ)の問題PDF：必要なページを画像にして、この端末のIndexedDBにだけ保存する(公開しない)。キー "enshu:<pdfId>:<ページ>" */
+  window.enshuPdfImport = function(file, pdfId, pages, onProg){
+    return loadLib().then(function(){ return file.arrayBuffer(); }).then(function(buf){ return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function(doc){
+      var p = Promise.resolve(), done = 0, ok = 0;
+      pages.forEach(function(n){ p = p.then(function(){ if(n > doc.numPages){ done++; return; }
+        return doc.getPage(n).then(function(pg){ var vp = pg.getViewport({ scale: 1.6 }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+          return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ return figPut("enshu:" + pdfId + ":" + n, [cv.toDataURL("image/jpeg", 0.72)]); }); })
+          .then(function(){ ok++; done++; if(onProg) onProg(done, pages.length); }); }); });
+      return p.then(function(){ return { pdfPages: doc.numPages, saved: ok }; });
+    });
+  };
+  window.enshuPdfCount = function(pdfId){ return figCount("enshu:" + pdfId); };
   function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0 && String(c.key).indexOf(":x:") < 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
   function renderFigs(doc, bankId, problems, onProg){
     var list = problems.filter(function(q){ return q.fig && q.fig.length; }), cache = {}, p = figClear(bankId), done = 0;
