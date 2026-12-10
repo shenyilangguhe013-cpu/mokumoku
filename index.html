@@ -3432,10 +3432,10 @@
     if(pickable){
       body = opts.map((o, i) => { const n = i + 1;
         return `<button type="button" class="kk-opt${answered ? (n === ansNo ? " ok" : (n === p ? " ng" : "")) : ""}" ${answered ? "disabled" : ""} data-action="kk-review-mtpick" data-v="${n}"><b>${n}</b> ${icText(o)}</button>`; }).join("")
-        + (answered ? `<div class="kk-rv-bar"><span class="kk-rv-res">${r ? `<b class="kk-ok">正解 ${ansNo}</b>` : `<b class="kk-ng">不正解</b>　正解は <b class="kk-ok">${ansNo}</b>`}</span>${nextBtn}</div>${q.explain ? `<details class="kk-rv-exp"><summary>解説を見る</summary><div class="mt-optx ok">${icText(q.explain)}</div>${kzPg(q)}</details>` : ""}` : "");
+        + (answered ? `<div class="kk-rv-bar"><span class="kk-rv-res">${r ? `<b class="kk-ok">正解 ${ansNo}</b>` : `<b class="kk-ng">不正解</b>　正解は <b class="kk-ok">${ansNo}</b>`}</span>${nextBtn}</div>${q.explain || q.xfig ? `<details class="kk-rv-exp"><summary>解説を見る</summary>${q.explain ? `<div class="mt-optx ok">${icText(q.explain)}</div>` : ""}${kzPg(q)}</details>` : ""}` : "");
     } else {
       body = answered
-        ? `<div class="kk-rv-bar"><span class="kk-rv-res"><b class="${r ? "kk-ok" : "kk-ng"}">${r ? "覚えた" : "まだ"}</b></span>${nextBtn}</div><div class="kk-explain"><div class="kk-answer-box"><span class="kk-ab-label">答え</span><b class="kk-ok">${icText(mtAnswerText(q))}</b></div></div>${q.explain ? `<details class="kk-rv-exp"><summary>解説を見る</summary><div class="mt-optx ok">${icText(q.explain)}</div></details>` : ""}`
+        ? `<div class="kk-rv-bar"><span class="kk-rv-res"><b class="${r ? "kk-ok" : "kk-ng"}">${r ? "覚えた" : "まだ"}</b></span>${nextBtn}</div><div class="kk-explain"><div class="kk-answer-box"><span class="kk-ab-label">答え</span><b class="kk-ok">${icText(mtAnswerText(q))}</b></div></div>${q.explain || q.xfig ? `<details class="kk-rv-exp"><summary>解説を見る</summary>${q.explain ? `<div class="mt-optx ok">${icText(q.explain)}</div>` : ""}${kzPg(q)}</details>` : ""}`
         : (kkReview.revealed
           ? `<div class="kk-explain"><div class="kk-answer-box"><span class="kk-ab-label">答え</span><b class="kk-ok">${icText(mtAnswerText(q))}</b></div></div><div class="kk-btns"><button type="button" class="kk-opt" data-action="kk-review-mtself" data-v="1">覚えた</button><button type="button" class="kk-opt" data-action="kk-review-mtself" data-v="0">まだ</button></div>`
           : `<button type="button" class="btn ghost" data-action="kk-review-reveal">答えを見る</button>`);
@@ -3679,7 +3679,7 @@
     return `<div class="kk-weak"><b>×の問題（問題つきミニテスト・最新の採点）${items.length}問</b></div>` + items.map(({ t, q }) => `<div class="kk-mcard">
       <div class="kk-meta">${esc(t.date)} ${esc(t.name)} ／ 第${esc(q.q)}問${q.field ? " ／ " + esc(q.field) : ""}</div>
       <div class="kk-q">${icText(mtQuestionText(q))}</div>
-      <div class="ic-q" style="font-size:14px; margin:6px 0;"><b>正解 ${icText(mtAnswerText(q))}</b>${q.explain ? "<br>" + icText(q.explain) : ""}</div></div>`).join("");
+      <div class="ic-q" style="font-size:14px; margin:6px 0;"><b>正解 ${icText(mtAnswerText(q))}</b>${q.explain ? "<br>" + icText(q.explain) : ""}</div>${kzFig(q)}${kzPg(q)}</div>`).join("");
   }
   // ミニテスト: 科目・分野ごとの弱点と、問題つきテストの×の問題
   function kkRenderMtMistakes(el){
@@ -6233,6 +6233,8 @@
             });
             qs = qs.map(q => Object.assign({}, q, { kzbank: j.kanzen }));
           }
+          // 数的処理は、文章の解説(AIが書いたもの・PDFから抜いた文字)を出さない。解説は完成テキストの写真だけ
+          qs = qs.map(q => q.subject === "数的処理" ? Object.assign({}, q, { explain: "" }) : q);
           return { id: String(m.id), date: j.date || m.date || "", name: j.name || m.name || "", title: j.title || m.title || String(m.id), questions: qs, videos: vids };
         }));
         mtTests = got.filter(x => x.status === "fulfilled").map(x => x.value).sort((a,b)=> (b.date + b.id).localeCompare(a.date + a.id));
@@ -6427,8 +6429,8 @@
         <div class="kk-meta">第${esc(q.q)}問${(q.subject || q.field) ? "　" + esc([q.subject, q.field].filter(Boolean).join("／")) : ""}${prevWrong.includes(q.q) ? "　<b style=\"color:var(--danger);\">前回×</b>" : ""}</div>
         <div class="mt-stem">${icText(q.stem)}</div>${kzFig(q)}${opts}
         ${pickable ? (pk !== undefined ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>${pk === mtAnswerNo(q) ? "正解" : "不正解"}　</b><b>正解は ${mtAnswerNo(q)} 番</b></div>
-          ${q.explain ? `<button type="button" class="btn ghost block mt-expbtn" data-mt-exp="${esc(q.q)}">${mtTake.exp && mtTake.exp[q.q] ? "解説を閉じる" : "解説を見る"}</button>` : ""}
-          ${mtTake.exp && mtTake.exp[q.q] ? (sp.per ? (sp.post ? `<div class="mt-optx post">${icText(sp.post)}</div>` : "") : `<div class="mt-optx ok">${icText(q.explain)}</div>`) + kzPg(q) : ""}${mtVideoHtml(t, q)}` : "")
+          ${q.explain || q.xfig ? `<button type="button" class="btn ghost block mt-expbtn" data-mt-exp="${esc(q.q)}">${mtTake.exp && mtTake.exp[q.q] ? "解説を閉じる" : "解説を見る"}</button>` : ""}
+          ${mtTake.exp && mtTake.exp[q.q] ? (sp.per ? (sp.post ? `<div class="mt-optx post">${icText(sp.post)}</div>` : "") : (q.explain ? `<div class="mt-optx ok">${icText(q.explain)}</div>` : "")) + kzPg(q) : ""}${mtVideoHtml(t, q)}` : "")
         : (shown ? `<div class="ic-q" style="font-size:14px; margin:6px 0;"><b>正解 ${icText(mtAnswerText(q))}</b>${q.explain ? "<br>" + icText(q.explain) : ""}${shown ? kzPg(q) : ""}</div>${mtVideoHtml(t, q)}` : "")}
         <div style="display:flex; gap:6px; align-items:center;">
           ${pickable ? (pk !== undefined ? `<button type="button" class="chip sm" data-mt-repick="${esc(q.q)}">選び直す</button>` : "") : `<button type="button" class="chip sm" data-mt-show="${esc(q.q)}">${shown ? "答えを隠す" : "答えを見る"}</button>
@@ -8289,10 +8291,10 @@
       if(B.pp && B.pp.length) pr.pp = B.pp.join("・"); if(B.ap && B.ap.length) pr.ap = B.ap.join("・");
       if(imgOpt || garbled || (B.pg && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表のと|表は|表に|表を|表中|表の[ⅠⅡ１-５1-5]|表[ⅠⅡ１-５1-5]|[上下右左前次]の表/.test(stem + opts.join("")))){
         // 問題ページ(問題文・図表・選択肢)を、そのまま写真にして出す。答えは番号ボタンで選ぶ。解説ページも写真にする
-        pr.fig = B.pg.slice(0, 3); pr.figOpt = {}; pr.imgq = true;
+        pr.fig = B.pg.slice(); pr.figOpt = {}; pr.imgq = true;
         pr.options = ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"];
-        if(B.apg && B.apg.length) pr.apg = B.apg.slice(0, 3);
       }
+      if(B.apg && B.apg.length) pr.apg = B.apg.slice();   // 解説ページ(数的処理は全問、ほかは写真の問題だけ使う)
       out.push(pr);
     });
     return { problems: out, bad: bad };
@@ -8327,26 +8329,26 @@
   };
   window.enshuPdfCount = function(pdfId){ return figCount("enshu:" + pdfId); };
   function figCount(bankId){ return fdb().then(function(d){ return new Promise(function(res){ var n = 0, rq = d.transaction(FST).objectStore(FST).openCursor(); rq.onsuccess = function(){ var c = rq.result; if(c){ if(String(c.key).indexOf(bankId + ":") === 0 && String(c.key).indexOf(":x:") < 0) n++; c.continue(); } else res(n); }; rq.onerror = function(){ res(0); }; }); }).catch(function(){ return 0; }); }
+  function hasX(bankId, q){ return !!(q.apg && q.apg.length && (bankId === "suuteki" || q.imgq)); }
+  // 上下の白い行だけを落とす(中身は1行も切らない)。左右はそのまま
+  window.kanzenTrim = function(cv){
+    var W = cv.width, H = cv.height, d = cv.getContext("2d").getImageData(0, 0, W, H).data;
+    function ink(y){ for(var x = 0; x < W; x++){ var i = (y * W + x) * 4; if(d[i] + d[i + 1] + d[i + 2] < 720) return true; } return false; }
+    var top = 0, bot = H - 1; while(top < bot && !ink(top)) top++; while(bot > top && !ink(bot)) bot--;
+    top = Math.max(0, top - 16); bot = Math.min(H - 1, bot + 16);
+    var c = document.createElement("canvas"); c.width = W; c.height = bot - top + 1; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.drawImage(cv, 0, top, W, c.height, 0, 0, W, c.height); return c;
+  };
   function renderFigs(doc, bankId, problems, onProg){
-    var list = problems.filter(function(q){ return q.fig && q.fig.length; }), cache = {}, p = figClear(bankId), done = 0;
-    function pageImg(n, cut){ var k = n + "|" + (cut == null ? "" : cut.toFixed(3)); if(cache[k]) return Promise.resolve(cache[k]);
+    var list = problems.filter(function(q){ return (q.fig && q.fig.length) || hasX(bankId, q); }), cache = {}, p = figClear(bankId), done = 0;
+    function pageImg(n){ if(cache[n]) return Promise.resolve(cache[n]);
       return doc.getPage(n).then(function(pg){ var vp = pg.getViewport({ scale: 2 }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
-        return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){
-          var y0 = Math.round(vp.height * 0.115), y1 = Math.round(vp.height * (cut != null ? cut : 0.93)); if(y1 - y0 < 40) y1 = Math.round(vp.height * 0.93);
-          var c2 = document.createElement("canvas"); c2.width = vp.width; c2.height = y1 - y0; var cx = c2.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c2.width, c2.height); cx.drawImage(cv, 0, y0, vp.width, y1 - y0, 0, 0, vp.width, y1 - y0);
-          if(cut == null){   // 下の余白(と、ページ下端の罫線)を切り詰める。本文の最後の行から少しだけ残す
-            try{ var W = c2.width, H2 = c2.height, dat = cx.getImageData(0, 0, W, H2).data, last = -1;
-              for(var yy = H2 - 1; yy >= 0; yy--){ var dk = 0; for(var xx = 0; xx < W; xx += 2){ if(dat[(yy * W + xx) * 4] < 150) dk++; } var fr = dk / (W / 2); if(fr > 0 && fr <= 0.6){ last = yy; break; } }
-              if(last > 40 && last + 30 < H2){ var c3 = document.createElement("canvas"); c3.width = W; c3.height = last + 30; c3.getContext("2d").drawImage(c2, 0, 0); return (cache[k] = c3.toDataURL("image/jpeg", 0.72)); }
-            }catch(e){}
-          }
-          return (cache[k] = c2.toDataURL("image/jpeg", 0.72)); }); }); }
+        return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){ return (cache[n] = window.kanzenTrim(cv).toDataURL("image/jpeg", 0.72)); }); }); }
     list.forEach(function(q){ p = p.then(function(){ var imgs = [], q2 = Promise.resolve();
-      q.fig.forEach(function(n){ q2 = q2.then(function(){ var c = q.figOpt && q.figOpt[n] != null ? q.figOpt[n] : null; return pageImg(n, c).then(function(u){ imgs.push(u); }); }); });
-      return q2.then(function(){ return figPut(bankId + ":" + q.no, imgs); }).then(function(){
-        if(!(q.imgq && q.apg && q.apg.length)) return;
+      (q.fig || []).forEach(function(n){ q2 = q2.then(function(){ return pageImg(n).then(function(u){ imgs.push(u); }); }); });
+      return q2.then(function(){ if(imgs.length) return figPut(bankId + ":" + q.no, imgs); }).then(function(){
+        if(!hasX(bankId, q)) return;
         var xi = [], q3 = Promise.resolve();
-        q.apg.forEach(function(n){ q3 = q3.then(function(){ return pageImg(n, null).then(function(u){ xi.push(u); }); }); });
+        q.apg.forEach(function(n){ q3 = q3.then(function(){ return pageImg(n).then(function(u){ xi.push(u); }); }); });
         return q3.then(function(){ return figPut(bankId + ":x:" + q.no, xi); });
       }).then(function(){ done++; if(onProg) onProg(done, list.length); }); }); });
     return p.then(function(){ return list.length; });
@@ -8417,7 +8419,7 @@
         readPdf(file).then(function(pages){
           var r = parseKanzen(pages);
           if(!r.problems.length) throw new Error("問題を読み取れませんでした");
-          var probs = r.problems.map(function(q){ var o = {}; for(var k in q){ if(k !== "figOpt" && k !== "apg") o[k] = q[k]; } o.fig = !!(q.fig && q.fig.length); o.xfig = !!(q.imgq && q.apg && q.apg.length); return o; });
+          var probs = r.problems.map(function(q){ var o = {}; for(var k in q){ if(k !== "figOpt" && k !== "apg") o[k] = q[k]; } o.fig = !!(q.fig && q.fig.length); o.xfig = hasX(B.id, q); return o; });
           localStorage.setItem(B.key, JSON.stringify({ version: 1, title: B.label, count: probs.length, problems: probs }));
           try{ if(typeof mtLoadTests === "function") mtLoadTests(); }catch(e){}
           var nf = r.problems.filter(function(q){ return q.fig && q.fig.length; }).length;
