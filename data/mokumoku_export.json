@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-09T17:57:00.449Z",
+  "exportedAt": "2026-12-10T03:35:17.936Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -3322,6 +3322,20 @@
     },
     {
       "id": "r_1796839020402_x8bfj2",
+      "date": "2026-12-10",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "",
+      "subject": "憲法",
+      "startedAt": "2026-12-10T03:00:00.000Z",
+      "endedAt": "2026-12-10T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1796873717898_quny13",
       "date": "2026-12-10",
       "type": "qualification",
       "plannedMinutes": 120,
