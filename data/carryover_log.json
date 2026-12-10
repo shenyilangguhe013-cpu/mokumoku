@@ -187,6 +187,22 @@
         "count": 0,
         "texts": []
       }
+    },
+    "2026-12-10": {
+      "unfinished": {
+        "count": 1,
+        "texts": [
+          "文章理解 過去問ゼミ2問（約20分）"
+        ]
+      },
+      "carried": {
+        "count": 0,
+        "texts": []
+      },
+      "dropped": {
+        "count": 0,
+        "texts": []
+      }
     }
   }
 }
