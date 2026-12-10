@@ -75,6 +75,49 @@
      "total": 1
     }
    ]
+  },
+  {
+   "id": "20261206-senmon-seiji2026",
+   "date": "2026-12-06",
+   "kind": "senmon",
+   "title": "2026 政治・国際・人文 専門（必須25＋選択15）",
+   "parts": [
+    {
+     "field": "政治学",
+     "correct": 2,
+     "total": 6
+    },
+    {
+     "field": "国際関係",
+     "correct": 3,
+     "total": 7
+    },
+    {
+     "field": "憲法",
+     "correct": 1,
+     "total": 5
+    },
+    {
+     "field": "行政学",
+     "correct": 1,
+     "total": 4
+    },
+    {
+     "field": "国際経済",
+     "correct": 0,
+     "total": 1
+    },
+    {
+     "field": "国際法",
+     "correct": 1,
+     "total": 5
+    },
+    {
+     "field": "行政法",
+     "correct": 1,
+     "total": 5
+    }
+   ]
   }
  ]
 }
