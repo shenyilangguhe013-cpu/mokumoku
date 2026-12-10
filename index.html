@@ -793,9 +793,19 @@
   .hidden{display:none !important;}
 .en-pdf{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:-2px 0 10px;padding:0 4px;font-size:12px;opacity:.85}
 .en-pdfbtn{border:1px solid currentColor;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
-.en-pg{margin:0 0 8px;max-height:60vh;overflow:auto;border:1px solid rgba(128,128,128,.3);border-radius:8px;background:#fff}
+.en-pg{margin:0 0 8px;border:1px solid rgba(128,128,128,.3);border-radius:8px;background:#fff}
+.en-fsbtn{display:block;width:100%;border:0;border-top:1px solid rgba(128,128,128,.3);background:#f3f6f5;color:#14524a;font-weight:700;padding:10px;font-size:14px;cursor:pointer}
+#en-ov{position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column}
+#en-ov .ov-top{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff;font-size:14px;padding-top:max(8px,env(safe-area-inset-top))}
+#en-ov .ov-top span{opacity:.7;margin-right:auto}
+#en-ov .ov-top button{background:#fff;color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:700}
+#en-ov .ov-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;background:#fff}
+#en-ov .ov-body img{display:block;width:100%;height:auto}
+#en-ov .ov-bar{display:flex;gap:6px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#111}
+#en-ov .ov-bar button{flex:1;border:0;border-radius:10px;background:#2b2b2b;color:#fff;font-size:20px;font-weight:700;padding:12px 0}
+#en-ov .ov-bar button.on{background:#2f8f83}
+#en-ov .ov-bar button:disabled{opacity:.3}
 .en-pg img{display:block;width:100%;height:auto}
-.en-pg img.zoomed{width:220%;max-width:none}
 </style>
 </head>
 <body>
@@ -5240,15 +5250,34 @@
       window.enshuPdfCount(id).then(n => { st.textContent = n ? `問題ページ：この端末に保存済み（${n}ページ）` : "問題ページ：未取得（演習を開くと自動で取得されます）"; });
     });
   }
+  function enLoadImgs(cur){
+    const pgs = Array.isArray(cur.pg) ? cur.pg : [cur.pg], tok = localStorage.getItem(STORAGE.GH_TOKEN);
+    return Promise.all(pgs.map(p => window.kanzenFigGet("enshu:" + enSet.pdf.id + ":" + p).then(a => a || (tok ? window.enshuPageFetch(enSet.pdf.id, p, tok).catch(() => null) : null))))
+      .then(arr => arr.filter(a => a && a[0]).map(a => a[0]));
+  }
+  const EN_FAIL = `<div class="sc-note">問題ページを取得できませんでした（通信かGitHubトークンの権限を確認してください）。手元のPDFを使う場合は、演習の一覧で「PDFを取り込む」を押してください。</div>`;
   function enPageHydrate(cur){
     const box = document.querySelector("#sc-enshu [data-en-pgq]"); if(!box) return;
-    const pgs = Array.isArray(cur.pg) ? cur.pg : [cur.pg], n0 = cur.n;
-    const tok = localStorage.getItem(STORAGE.GH_TOKEN);
-    Promise.all(pgs.map(p => window.kanzenFigGet("enshu:" + enSet.pdf.id + ":" + p).then(a => a || (tok ? window.enshuPageFetch(enSet.pdf.id, p, tok).catch(() => null) : null)))).then(arr => {
+    const n0 = cur.n;
+    enLoadImgs(cur).then(imgs => {
       if(!document.body.contains(box) || enCur !== n0) return;
-      const imgs = arr.filter(a => a && a[0]).map(a => a[0]);
-      box.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="第${n0}問の問題ページ" data-en-zoom="1">`).join("") + `<div class="sc-note" style="margin:2px 0 0">タップで拡大・もう一度タップで戻る</div>`
-        : `<div class="sc-note">問題ページを取得できませんでした（通信かGitHubトークンの権限を確認してください）。手元のPDFを使う場合は、演習の一覧で「PDFを取り込む」を押してください。</div>`;
+      box.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="第${n0}問の問題ページ" data-en-zoom="1">`).join("") + `<button type="button" class="en-fsbtn" data-en-zoom="1">⛶ 全画面で見る（回答もここで押せます）</button>` : EN_FAIL;
+    });
+  }
+  /* 全画面表示：問題ページを画面いっぱいに出し、下の1〜5で回答、←→で前後の問題へ */
+  function enOvClose(){ const o = document.getElementById("en-ov"); if(o) o.remove(); document.body.style.overflow = ""; }
+  function enOvRender(){
+    if(!enSet || enStage !== "answer"){ enOvClose(); return; }
+    const cur = enSet.questions.find(x => x.n === enCur) || enSet.questions[0], choices = enSet.choices || 5;
+    let o = document.getElementById("en-ov");
+    if(!o){ o = document.createElement("div"); o.id = "en-ov"; document.body.appendChild(o); document.body.style.overflow = "hidden"; }
+    o.innerHTML = `<div class="ov-top"><b>第${cur.n}問　${esc(cur.field || "")}</b><span>${Object.keys(enAns).length}/${enSet.questions.length}問</span><button type="button" data-ov-close="1">閉じる ✕</button></div>
+      <div class="ov-body" id="ov-body"><div class="sc-note" style="color:#fff">読み込み中…</div></div>
+      <div class="ov-bar"><button type="button" data-ov-go="${cur.n-1}" ${cur.n <= 1 ? "disabled" : ""}>←</button>${[...Array(choices)].map((_,i) => `<button type="button" data-ov-pick="${i+1}" class="${enAns[cur.n] === i+1 ? "on" : ""}">${i+1}</button>`).join("")}<button type="button" data-ov-go="${cur.n+1}" ${cur.n >= enSet.questions.length ? "disabled" : ""}>→</button></div>`;
+    const n0 = cur.n;
+    (cur.pg ? enLoadImgs(cur) : Promise.resolve([])).then(imgs => {
+      const bd = document.getElementById("ov-body"); if(!bd || enCur !== n0) return;
+      bd.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join("") : `<div style="color:#fff;padding:16px">問題ページがありません。</div>`;
     });
   }
   function renderScoreTop(){ /* 結果を上のグラフ類にも反映する */ const keep = enStage; renderScore(); enStage = keep; renderEnshu(); }
@@ -5300,7 +5329,15 @@
       return;
     }
     const zm = e.target.closest("#sc-enshu [data-en-zoom]");
-    if(zm){ zm.classList.toggle("zoomed"); return; }
+    if(zm){ enOvRender(); return; }
+    const ov = e.target.closest("#en-ov [data-ov-close],#en-ov [data-ov-go],#en-ov [data-ov-pick]");
+    if(ov){
+      const d = ov.dataset;
+      if(d.ovClose){ enOvClose(); renderEnshu(); return; }
+      if(d.ovGo){ enCur = Math.max(1, Math.min(enSet.questions.length, +d.ovGo)); }
+      else if(d.ovPick){ enAns[enCur] = +d.ovPick; if(enCur < enSet.questions.length) enCur++; }
+      enOvRender(); return;
+    }
     const pt = e.target.closest("#score-root [data-sc-pt]");
     if(pt){ scTipI = +pt.dataset.scPt; const el = document.getElementById("sc-tip"); if(el && scPts[scTipI]) el.innerHTML = scTipText(scPts[scTipI]); return; }
     const t = e.target.closest("#score-root [data-sc-kind],#score-root [data-sc-chart],#score-root [data-sc-step],#score-root [data-sc-save],#score-root [data-sc-del]");
