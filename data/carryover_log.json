@@ -203,6 +203,27 @@
         "count": 0,
         "texts": []
       }
+    },
+    "2026-12-11": {
+      "unfinished": [
+        {
+          "text": "数的処理の解き直し（約40分）"
+        },
+        {
+          "text": "文章理解 過去問ゼミ2問（約20分）"
+        }
+      ],
+      "carried": [],
+      "dropped": [
+        {
+          "text": "数的処理の解き直し（約40分）"
+        }
+      ],
+      "counts": {
+        "unfinished": 2,
+        "carried": 0,
+        "dropped": 1
+      }
     }
   }
 }
