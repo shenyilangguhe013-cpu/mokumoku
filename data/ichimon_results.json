@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-10T04:51:43.649Z",
+  "exportedAt": "2026-12-11T11:35:58.134Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -9524,6 +9524,47 @@
       ]
     },
     {
+      "id": "ic_1796644960553_pr0e41",
+      "date": "2026-12-07",
+      "deckId": "kenpo_enshu",
+      "deckTitle": "憲法 演習(伊藤塾)",
+      "minutes": 9,
+      "rows": [
+        {
+          "cardId": "kenpo:24-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:26-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:24-1",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:28-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:25-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:23-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:26-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:28-5",
+          "ok": true
+        }
+      ]
+    },
+    {
       "id": "ic_1796646358767_krcv03",
       "date": "2026-12-07",
       "deckId": "kenpo_enshu",
@@ -10229,6 +10270,71 @@
         {
           "cardId": "kokusai:32-3",
           "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796988821037_oe4k9u",
+      "date": "2026-12-11",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:38-2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796988829728_3acklb",
+      "date": "2026-12-11",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:20-1",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796988843266_rzzwi6",
+      "date": "2026-12-11",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:47-2",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1796988892938_nx02iv",
+      "date": "2026-12-11",
+      "deckId": "kokusai_enshu",
+      "deckTitle": "国際関係 これで完成演習(伊藤塾)",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "kokusai:31-5",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "ic_1796988913612_gu8gt4",
+      "date": "2026-12-11",
+      "deckId": "fusho_gaikyoku",
+      "deckTitle": "1府12省庁と外局 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "fusho:11",
+          "ok": false
         }
       ]
     }
