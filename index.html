@@ -3322,6 +3322,7 @@
       });
       Object.keys(byMt).forEach(key => {
         const f = rvMtFind(key); if(!f) return;
+        if(f.q.subject === "文章理解") return;   // 文章理解は今日の復習に出さない(本人の指示・恒久)
         const list = byMt[key].sort((a, b) => a.ts - b.ts);
         put("mt", key, rvPlan(list, key), { jiji: f.q.subject === "時事" ? 0 : 1 });
       });
