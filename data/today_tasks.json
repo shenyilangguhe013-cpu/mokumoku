@@ -1,32 +1,53 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "isRestDay": false,
   "tasks": [
     {
       "id": "task1",
-      "text": "憲法 講義2コマ（約4時間）",
+      "text": "憲法 講義1コマ（約2時間）",
       "details": [
-        "第48・49回で全49回完了",
+        "第49回で全49回完了",
         "専門記述・暗記は聞き飛ばす",
         "択一の正誤判定ができれば十分"
       ],
       "subject": "憲法",
-      "minutes": 240,
+      "minutes": 120,
       "done": false
     },
     {
       "id": "task2",
+      "text": "ミニテストB（約20分）",
+      "details": [
+        "数的処理・10問",
+        "紙に印刷して解く"
+      ],
+      "subject": null,
+      "minutes": 20,
+      "done": false
+    },
+    {
+      "id": "task3",
       "text": "数的処理の解き直し（約40分）",
       "details": [
-        "数的推理の誤答から",
-        "優先度3位・正答率27%"
+        "数的推理の誤答から"
       ],
       "subject": "演習　数的処理",
       "minutes": 40,
       "done": false
     },
     {
-      "id": "task3",
+      "id": "task4",
+      "text": "国際関係の復習（約30分）",
+      "details": [
+        "アプリの国際関係ブリーフを読み返す",
+        "クイズの解き直し"
+      ],
+      "subject": "国際関係",
+      "minutes": 30,
+      "done": false
+    },
+    {
+      "id": "task5",
       "text": "文章理解 過去問ゼミ2問（約20分）",
       "details": [
         "現代文 No.003",
