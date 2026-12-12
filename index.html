@@ -1927,6 +1927,7 @@
     }catch(e){
       progressData = null;
     }
+    fetchLectureScope();
     renderSubjectProgress();
     renderExamLine();
     if(typeof renderDataStatus === "function") renderDataStatus();
@@ -3273,7 +3274,44 @@
     const q = t && t.questions.find(x => String(x.q) === qn);
     return t && q ? { t, q } : null;
   }
+  // 専門科目(政治学・行政学・行政法)の今日の復習は、講義で習った章だけに絞る(本人の指示・恒久)。国際法ほかは絞らない。
+  // 章の範囲は data/lecture_scope.json と、科目別進捗の済回数から決める。講義が進むと自動で広がる。
+  let lectureScope = null;
+  async function fetchLectureScope(){
+    try{
+      const r = await fetch(PROGRESS_URL.replace("progress.json", "lecture_scope.json") + "?_=" + Date.now(), { cache: "no-store" });
+      if(!r.ok) return;
+      const j = await r.json();
+      if(j && j.subjects && j.decks) lectureScope = j;
+    }catch(e){}
+  }
+  function rvScopeFilter(){   // カードIDが「習った範囲」か答える関数を返す。設定が読めないときは絞らない
+    if(!lectureScope || !icDecks) return () => true;
+    let rows = []; try{ rows = buildSubjectProgress().rows; }catch(e){}
+    const doneOf = {}; rows.forEach(r => { doneOf[r.subject] = r; });
+    const info = {};
+    icDecks.forEach(d => {
+      (icCards[d.id] || []).forEach(c => {
+        let subj = lectureScope.decks[d.id] || null, chName = null;
+        const sc = subj && lectureScope.subjects[subj];
+        if(sc && !(d.id === "seiji26_senmon")) chName = c.group || "";
+        if(d.id === "seiji26_senmon" && lectureScope.subjects[c.group]){
+          subj = c.group; chName = (lectureScope.subjects[subj].topicMap || {})[c.topic] || "";
+        }
+        if(subj) info[c.id] = { subj, chName };
+      });
+    });
+    return id => {
+      const x = info[id]; if(!x) return true;
+      const sc = lectureScope.subjects[x.subj]; if(!sc) return true;
+      const pr = doneOf[x.subj], done = pr ? pr.done : 0, total = (pr && pr.total) || sc.total;
+      const ch = sc.chapters.find(c => c.name === x.chName) || sc.chapters.find(c => x.chName && (c.name.includes(x.chName) || x.chName.includes(c.name)));
+      if(!ch) return false;   // 章が分からないカードは、習ったと言えないので出さない
+      return ch.end * total <= done * sc.max;
+    };
+  }
   function rvCollect(){
+    const inScope = rvScopeFilter();
     const today = kkDayNum(kqNowJst());
     const jstDay = ms => Math.floor((ms + 9*3600*1000) / 86400000);
     const xs = { kk: [], ic: [], mt: [] }, os = [];
@@ -3300,6 +3338,7 @@
     const known = icDecks ? new Set(icDecks.flatMap(d => (icCards[d.id] || []).map(c => c.id))) : null;
     Object.keys(byIc).forEach(id => {
       if(known && !known.has(id)) return;
+      if(!inScope(id)) return;   // 専門科目は、講義で習った章だけ
       const list = byIc[id].sort((a, b) => a.ts - b.ts);
       put("ic", id, rvPlan(list.map(x => ({ day: jstDay(x.ts), ok: x.ok })), id));
     });
