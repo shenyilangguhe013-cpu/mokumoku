@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-11T03:42:28.089Z",
+  "exportedAt": "2026-12-12T15:42:15.156Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,6 +1064,20 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_task_2026-11-10_task1",
+      "date": "2026-11-10",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "憲法 講義1コマ（約2時間）",
+      "subject": "憲法",
+      "startedAt": "2026-11-10T03:00:00.000Z",
+      "endedAt": "2026-11-10T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -3442,6 +3456,20 @@
       "subject": "憲法",
       "startedAt": "2026-12-11T03:00:00.000Z",
       "endedAt": "2026-12-11T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1797090135127_m68kai",
+      "date": "2026-12-12",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "",
+      "subject": "憲法",
+      "startedAt": "2026-12-12T03:00:00.000Z",
+      "endedAt": "2026-12-12T05:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
       "reviewTags": []
