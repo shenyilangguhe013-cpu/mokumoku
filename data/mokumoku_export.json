@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-13T14:23:56.341Z",
+  "exportedAt": "2026-12-13T15:03:49.771Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,6 +1064,20 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_task_2026-11-10_task1",
+      "date": "2026-11-10",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "憲法 講義1コマ（約2時間）",
+      "subject": "憲法",
+      "startedAt": "2026-11-10T03:00:00.000Z",
+      "endedAt": "2026-11-10T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -3526,6 +3540,20 @@
       "subject": "ミニテスト",
       "startedAt": "2026-12-13T03:00:00.000Z",
       "endedAt": "2026-12-13T03:06:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_mt_mt_1797174227829_zukxcb",
+      "date": "2026-12-14",
+      "type": "qualification",
+      "plannedMinutes": 8,
+      "actualMinutes": 8,
+      "note": "ミニテスト本免",
+      "subject": "ミニテスト",
+      "startedAt": "2026-12-14T03:00:00.000Z",
+      "endedAt": "2026-12-14T03:08:00.000Z",
       "completedNatural": true,
       "completedUnits": 0,
       "reviewTags": []
