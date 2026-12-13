@@ -217,6 +217,20 @@
    "name": "解き直し",
    "title": "数的処理（これで完成）・4問",
    "file": "20261213_kaitoshi_suuteki.json"
+  },
+  {
+   "id": "20261214A_kenpo",
+   "date": "2026-12-16",
+   "name": "水曜A",
+   "title": "憲法（これで完成）・10問",
+   "file": "20261214A_kenpo.json"
+  },
+  {
+   "id": "20261214B_kokusai",
+   "date": "2026-12-19",
+   "name": "土曜B",
+   "title": "国際関係（これで完成）・10問",
+   "file": "20261214B_kokusai.json"
   }
  ]
 }
