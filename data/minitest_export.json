@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-13T16:17:24.894Z",
+  "exportedAt": "2026-12-13T22:40:06.052Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -3516,6 +3516,225 @@
           "field": "事故・緊急時",
           "ok": true,
           "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mt_1797201605537_wvcxyl",
+      "date": "2026-12-14",
+      "name": "本免",
+      "testId": "honmen08",
+      "minutes": 6,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "緊急時・事故・免許・運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "歩行者・自転車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "速度・ブレーキ",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "速度・ブレーキ",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "緊急時・事故・免許・運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "追越し・追い抜き",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "速度・ブレーキ",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "通行・進路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "緊急時・事故・免許・運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 15,
+          "subject": "本免",
+          "field": "運転の準備・点検",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 16,
+          "subject": "本免",
+          "field": "免許・法令",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 17,
+          "subject": "本免",
+          "field": "通行・進路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 18,
+          "subject": "本免",
+          "field": "運転の準備・点検",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 19,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 20,
+          "subject": "本免",
+          "field": "交差点",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 21,
+          "subject": "本免",
+          "field": "緊急時・事故・免許・運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 22,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 23,
+          "subject": "本免",
+          "field": "歩行者・自転車の保護",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 24,
+          "subject": "本免",
+          "field": "標識・標示",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 25,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 26,
+          "subject": "本免",
+          "field": "信号・合図",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 27,
+          "subject": "本免",
+          "field": "運転の基本・夜間・悪天候",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 28,
+          "subject": "本免",
+          "field": "運転の準備・点検",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 29,
+          "subject": "本免",
+          "field": "標示",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 30,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
         }
       ]
     }
