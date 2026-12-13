@@ -308,6 +308,20 @@
    "name": "本免",
    "title": "本免 間違い直し①・19問",
    "file": "honmen_miss01.json"
+  },
+  {
+   "id": "honmen_miss1",
+   "date": "2026-12-14",
+   "name": "間違い直し",
+   "title": "本免 間違い直し（①〜⑤）・19問",
+   "file": "honmen_miss1.json"
+  },
+  {
+   "id": "honmen_nirin",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免 二輪車・原付・40問",
+   "file": "honmen_nirin.json"
   }
  ]
 }
