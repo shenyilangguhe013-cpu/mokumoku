@@ -231,6 +231,76 @@
    "name": "土曜B",
    "title": "国際関係（これで完成）・10問",
    "file": "20261214B_kokusai.json"
+  },
+  {
+   "id": "honmen01",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科①・30問",
+   "file": "honmen01.json"
+  },
+  {
+   "id": "honmen02",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科②・30問",
+   "file": "honmen02.json"
+  },
+  {
+   "id": "honmen03",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科③・30問",
+   "file": "honmen03.json"
+  },
+  {
+   "id": "honmen04",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科④・30問",
+   "file": "honmen04.json"
+  },
+  {
+   "id": "honmen05",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑤・30問",
+   "file": "honmen05.json"
+  },
+  {
+   "id": "honmen06",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑥・30問",
+   "file": "honmen06.json"
+  },
+  {
+   "id": "honmen07",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑦・30問",
+   "file": "honmen07.json"
+  },
+  {
+   "id": "honmen08",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑧・30問",
+   "file": "honmen08.json"
+  },
+  {
+   "id": "honmen09",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑨・30問",
+   "file": "honmen09.json"
+  },
+  {
+   "id": "honmen10",
+   "date": "2026-12-13",
+   "name": "本免",
+   "title": "本免学科⑩・30問",
+   "file": "honmen10.json"
   }
  ]
 }
