@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-13T15:03:48.198Z",
+  "exportedAt": "2026-12-13T15:34:27.488Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -2647,6 +2647,295 @@
           "field": "ひっかけ（数字・例外）",
           "ok": false,
           "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mt_1797176066931_2jjtk0",
+      "date": "2026-12-14",
+      "name": "本免",
+      "testId": "honmen_nirin",
+      "minutes": 11,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": false,
+          "p": 2
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "速度・徐行",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "二輪車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "二輪車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 15,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 16,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 17,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 18,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 19,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 20,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 21,
+          "subject": "本免",
+          "field": "交差点",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 22,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 23,
+          "subject": "本免",
+          "field": "追越し",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 24,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 25,
+          "subject": "本免",
+          "field": "免許・法令",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 26,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 27,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 28,
+          "subject": "本免",
+          "field": "二輪車",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 29,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 30,
+          "subject": "本免",
+          "field": "免許・法令",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 31,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 32,
+          "subject": "本免",
+          "field": "標識・標示",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 33,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 34,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 35,
+          "subject": "本免",
+          "field": "二輪車・原付",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 36,
+          "subject": "本免",
+          "field": "信号・手信号",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 37,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 38,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 39,
+          "subject": "本免",
+          "field": "二輪車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 40,
+          "subject": "本免",
+          "field": "標識",
+          "ok": false,
+          "p": 2
         }
       ]
     }
