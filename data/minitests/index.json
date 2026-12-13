@@ -336,6 +336,13 @@
    "name": "解き直し",
    "title": "数的処理（これで完成）・4問",
    "file": "20261214_kaitoshi_suuteki.json"
+  },
+  {
+   "id": "honmen_nagasa",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免 長さ・距離の数字・43問",
+   "file": "honmen_nagasa.json"
   }
  ]
 }
