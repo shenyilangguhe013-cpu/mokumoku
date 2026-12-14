@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-14T00:38:00.219Z",
+  "exportedAt": "2026-12-14T00:47:07.214Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -7349,6 +7349,225 @@
           "q": 40,
           "subject": "本免",
           "field": "標識",
+          "ok": true,
+          "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mt_1797209226563_d5gicf",
+      "date": "2026-12-14",
+      "name": "本免",
+      "testId": "honmen11",
+      "minutes": 4,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "免許・法令",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "合図",
+          "ok": false,
+          "p": 1
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "標識・マーク",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "歩行者・自転車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "歩行者・自転車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "乗車・積載",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 15,
+          "subject": "本免",
+          "field": "乗車・積載",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 16,
+          "subject": "本免",
+          "field": "緊急時",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 17,
+          "subject": "本免",
+          "field": "乗車・積載",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 18,
+          "subject": "本免",
+          "field": "標識・マーク",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 19,
+          "subject": "本免",
+          "field": "夜間・天候",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 20,
+          "subject": "本免",
+          "field": "免許・法令",
+          "ok": false,
+          "p": 2
+        },
+        {
+          "q": 21,
+          "subject": "本免",
+          "field": "運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 22,
+          "subject": "本免",
+          "field": "車の性質",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 23,
+          "subject": "本免",
+          "field": "夜間・天候",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 24,
+          "subject": "本免",
+          "field": "夜間・天候",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 25,
+          "subject": "本免",
+          "field": "坂道",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 26,
+          "subject": "本免",
+          "field": "二輪車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 27,
+          "subject": "本免",
+          "field": "坂道",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 28,
+          "subject": "本免",
+          "field": "夜間・天候",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 29,
+          "subject": "本免",
+          "field": "運転の基本",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 30,
+          "subject": "本免",
+          "field": "車の性質",
           "ok": true,
           "p": 1
         }
