@@ -364,6 +364,13 @@
    "name": "本免",
    "title": "本免 危険予測イラスト・7場面21問",
    "file": "honmen_kiken.json"
+  },
+  {
+   "id": "honmen11",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免学科⑪・30問",
+   "file": "honmen11.json"
   }
  ]
 }
