@@ -371,6 +371,13 @@
    "name": "本免",
    "title": "本免学科⑪・30問",
    "file": "honmen11.json"
+  },
+  {
+   "id": "honmen12",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免学科⑫・30問",
+   "file": "honmen12.json"
   }
  ]
 }
