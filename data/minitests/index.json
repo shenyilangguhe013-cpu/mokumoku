@@ -343,6 +343,13 @@
    "name": "本免",
    "title": "本免 長さ・距離の数字・43問",
    "file": "honmen_nagasa.json"
+  },
+  {
+   "id": "honmen_miss2",
+   "date": "2026-12-14",
+   "name": "間違い直し",
+   "title": "本免 間違い直し（⑥〜⑩）・14問",
+   "file": "honmen_miss2.json"
   }
  ]
 }
