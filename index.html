@@ -454,6 +454,7 @@
   .ic-q{font-size:17.5px; line-height:1.85;} .ic-ans{font-size:17px;}
   .kk-q{font-size:16px; line-height:1.7;} .kk-ans{font-size:16.5px; line-height:1.8; margin-bottom:8px;}
   .mt-stem{font-size:16.5px; line-height:1.85; margin:4px 0;}
+  .mt-img{display:block; width:100%; max-width:420px; margin:6px 0 10px; border-radius:10px; background:#fff;}
   .mt-opt{font-weight:600; font-size:15.5px;}
   .dl-list{display:flex; flex-direction:column; gap:2px;}
   .dl-row{display:grid; grid-template-columns:80px 1fr 78px; gap:8px; align-items:center; width:100%; padding:7px 6px; border:0; border-radius:10px; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:pointer;}
@@ -3467,6 +3468,8 @@
   }
   function kzPg(q){ if(!q) return ""; const tb = (q.xfig ? `<div class="kzfig" data-kzfig="${String(q.xfig).replace(/[^\w:]/g, "")}" data-kzlabel="解説ページ"></div>` : "") + kzTb(q); if(!q.pp && !q.ap) return tb; return `<div class="mt-optx" style="margin-top:6px">📖 完成テキスト：${q.pp ? "問題 p." + esc(q.pp) : ""}${q.pp && q.ap ? "／" : ""}${q.ap ? "解説 p." + esc(q.ap) : ""}</div>` + tb; }
   function kzFig(q){
+    // 図つきの問題(本免の標識・危険予測など): q.img にリポジトリ内の画像のパスを入れる
+    if(q && q.img && /^data\/[\w\/.-]+\.(svg|png|jpg)$/.test(q.img)) return `<img class="mt-img" src="${q.img}" alt="問題の図">`;
     if(q && q.fig) return `<div class="kzfig" data-kzfig="${String(q.fig).replace(/[^\w:]/g, "")}"${q.imgq ? ' data-imgq="1" data-kzlabel="問題ページ"' : ""}></div>`;
     if(q && q.kz && /図|グラフ|地図|年表|別表|表のとおり|表のよう|表は|表に|表を|表中|[上下右左前次]の表/.test(String(q.stem || "") + (q.options || []).join(""))) return `<p class="config-note" style="color:var(--danger);margin:4px 0 8px;">⚠ この問題の図・表は、この端末にまだありません。「その他」→「これで完成」で、この科目のPDFを入れ直すと表示されます。</p>`;
     return "";

@@ -350,6 +350,20 @@
    "name": "間違い直し",
    "title": "本免 間違い直し（⑥〜⑩）・14問",
    "file": "honmen_miss2.json"
+  },
+  {
+   "id": "honmen_zu",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免 標識・標示・信号（図）・36問",
+   "file": "honmen_zu.json"
+  },
+  {
+   "id": "honmen_kiken",
+   "date": "2026-12-14",
+   "name": "本免",
+   "title": "本免 危険予測イラスト・7場面21問",
+   "file": "honmen_kiken.json"
   }
  ]
 }

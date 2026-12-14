@@ -1,0 +1,476 @@
+{
+ "id": "honmen_zu",
+ "date": "2026-12-14",
+ "name": "本免",
+ "title": "本免 標識・標示・信号（図）・36問",
+ "questions": [
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標示は、前方の交差する道路が優先道路であることを表す。",
+   "img": "data/minitests/img/m_zenpo.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　前方優先道路。",
+   "q": 1
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この信号のとき、軽車両も右折できる。",
+   "img": "data/minitests/img/sig_redarrow.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　軽車両と二段階右折の原付は進めない。",
+   "q": 2
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、総重量が5.5tを超える車の通行を禁止している。",
+   "img": "data/minitests/img/s_juryo.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　重量制限。",
+   "q": 3
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある場所では、駐車はできないが、停車はできる。",
+   "img": "data/minitests/img/s_chusha.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　斜線1本＝駐車禁止。",
+   "q": 4
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "前が混んでいて、この標示の中で止まりそうなときは、中に入ってはならない。",
+   "img": "data/minitests/img/m_teishikinshi.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　停止禁止部分。",
+   "q": 5
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この中央線のある道路では、追越しのため右側部分にはみ出してよい。",
+   "img": "data/minitests/img/m_kijitsu.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　黄色の実線ははみ出し禁止。",
+   "q": 6
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある道路では、普通自動車は時速40kmを超えて走ってはならない。",
+   "img": "data/minitests/img/s_speed40.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　最高速度の規制。",
+   "q": 7
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この信号のとき、自動車は右折できる。",
+   "img": "data/minitests/img/sig_redarrow.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　青の矢印の方向に進める。",
+   "q": 8
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある場所では、転回（Uターン）してはならない。",
+   "img": "data/minitests/img/s_tenkai.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　転回禁止。",
+   "q": 9
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある交差点では、直進しかできない。",
+   "img": "data/minitests/img/s_shitei.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　指定方向外進行禁止（直進）。",
+   "q": 10
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標示は、前方に横断歩道か自転車横断帯があることを表す。",
+   "img": "data/minitests/img/m_hishi.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　横断歩道または自転車横断帯あり。",
+   "q": 11
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この信号に対面した車は、必ず一時停止しなければならない。",
+   "img": "data/minitests/img/sig_yelflash.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　黄の点滅は、他の交通に注意して進める。",
+   "q": 12
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この路側帯は歩行者用路側帯で、中に入って駐停車してはならない。",
+   "img": "data/minitests/img/m_rs3.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　実線2本。",
+   "q": 13
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "下の補助標識は、上の標識の規制が行われている区間内であることを表す。",
+   "img": "data/minitests/img/s_tenkai_kukan.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　両向きの矢印＝区間内。",
+   "q": 14
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は「車両進入禁止」で、標識のある方向から車は進入できない。",
+   "img": "data/minitests/img/s_shinnyu.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　車両進入禁止。",
+   "q": 15
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識の通行帯は、普通自動車も通れるが、路線バスが近づいたら速やかに出なければならない。",
+   "img": "data/minitests/img/s_busyusen.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　路線バス等優先通行帯。",
+   "q": 16
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この白い斜線の部分（導流帯）には、車は絶対に入ってはならない。",
+   "img": "data/minitests/img/m_dorr.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　入らないように誘導するもので、禁止ではない。",
+   "q": 17
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある道路では、一般原動機付自転車も時速40kmで走れる。",
+   "img": "data/minitests/img/s_speed40.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　一般原付は30km/hまで。",
+   "q": 18
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この信号に対面した車は、停止位置で一時停止し、安全を確かめれば進める。",
+   "img": "data/minitests/img/sig_redflash.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　赤の点滅＝一時停止。",
+   "q": 19
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標示のある場所では、駐車も停車もしてはならない。",
+   "img": "data/minitests/img/m_yellowcurb.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　黄色の破線＝駐車禁止。停車はできる。実線なら駐停車禁止。",
+   "q": 20
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、前方の信号に関係なく左折できることを表す。",
+   "img": "data/minitests/img/s_shitei_l.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　指定方向外進行禁止（左折のみ）。信号には従う。",
+   "q": 21
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある道路は、原動機付自転車も通行できない。",
+   "img": "data/minitests/img/s_tsukodome.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　原付も車両。",
+   "q": 22
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この路側帯には、中に入って駐停車できる。",
+   "img": "data/minitests/img/m_rs2.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　破線＋実線＝駐停車禁止路側帯。",
+   "q": 23
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある場所でも、5分以内の荷物の積みおろしのための停止はできる。",
+   "img": "data/minitests/img/s_chuteisha.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　×印＝駐停車禁止。5分以内の積みおろしも停車なのでできない。",
+   "q": 24
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある道路は、通行を認められた車のほかは、通行できない。",
+   "img": "data/minitests/img/s_hokosha.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　歩行者専用。",
+   "q": 25
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある道路は、車も歩行者も通行できない。",
+   "img": "data/minitests/img/s_tsukodome.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　「車両通行止め」。歩行者は通れる。",
+   "q": 26
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、道路の幅が狭くなることを表す。",
+   "img": "data/minitests/img/s_shasen.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　「車線数減少」。片側だけ寄る。",
+   "q": 27
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、矢印の方向へ一方通行であることを表す。",
+   "img": "data/minitests/img/s_ippo.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　一方通行。",
+   "q": 28
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この路側帯は、幅が0.75mを超えるとき、中に入って左側に0.75m以上あけて駐停車できる。",
+   "img": "data/minitests/img/m_rs1.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　白の実線1本。",
+   "q": 29
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、車線の数が減ることを表す。",
+   "img": "data/minitests/img/s_fukuin.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　「幅員減少」。両側が内側に寄る。",
+   "q": 30
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この中央線のある道路では、安全を確かめれば、追越しのため右側部分にはみ出せる。",
+   "img": "data/minitests/img/m_hasen.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　白の破線。",
+   "q": 31
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は「一時停止」を表す。",
+   "img": "data/minitests/img/s_jokou.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　「徐行」。同じ赤の逆三角形でも文字で見分ける。",
+   "q": 32
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識のある場所では、停止線の直前で一時停止しなければならない。",
+   "img": "data/minitests/img/s_teishi.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　停止線がなければ交差点の直前。",
+   "q": 33
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この信号のとき、自動車は右折できる。",
+   "img": "data/minitests/img/sig_yelarrow.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　黄色の矢印は路面電車用。",
+   "q": 34
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識は、積んだ荷物を含めた高さが3.3mを超える車は通行できないことを表す。",
+   "img": "data/minitests/img/s_takasa.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 1,
+   "explain": "○　高さ制限。荷物を含む。",
+   "q": 35
+  },
+  {
+   "subject": "本免",
+   "field": "標識・標示・信号（図）",
+   "stem": "この標識の通行帯は、普通自動車も自由に通行できる。",
+   "img": "data/minitests/img/s_bussensyo.svg",
+   "options": [
+    "正しい（○）",
+    "誤り（×）"
+   ],
+   "answer": 2,
+   "explain": "×　路線バス等専用通行帯。右左折などやむを得ない場合を除き通れない。",
+   "q": 36
+  }
+ ]
+}
