@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-14T00:14:16.868Z",
+  "exportedAt": "2026-12-14T00:18:30.562Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -5618,6 +5618,113 @@
           "q": 11,
           "subject": "本免",
           "field": "交差点・合図",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "速度・徐行",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "通行区分・車両通行帯",
+          "ok": true,
+          "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mt_1797207273286_1pe5l6",
+      "date": "2026-12-14",
+      "name": "間違い直し",
+      "testId": "honmen_miss2",
+      "minutes": 1,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "通行区分・車両通行帯",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "歩行者・自転車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "運転の基本・夜間・悪天候",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "追越し・追い抜き",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "信号・合図",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "交差点・合図",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "交差点・合図",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "信号・手信号",
           "ok": true,
           "p": 2
         },
