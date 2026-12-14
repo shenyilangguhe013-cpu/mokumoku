@@ -1,0 +1,33 @@
+{
+ "id": "20261215_kaitoshi_suuteki",
+ "date": "2026-12-15",
+ "name": "解き直し",
+ "title": "数的処理（これで完成）・4問",
+ "kanzen": "suuteki",
+ "questions": [
+  {
+   "q": 1,
+   "kz": 14,
+   "subject": "数的処理",
+   "field": "数的処理"
+  },
+  {
+   "q": 2,
+   "kz": 55,
+   "subject": "数的処理",
+   "field": "数的処理"
+  },
+  {
+   "q": 3,
+   "kz": 94,
+   "subject": "数的処理",
+   "field": "数的処理"
+  },
+  {
+   "q": 4,
+   "kz": 143,
+   "subject": "数的処理",
+   "field": "数的処理"
+  }
+ ]
+}
