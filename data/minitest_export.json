@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-14T00:22:55.957Z",
+  "exportedAt": "2026-12-14T00:25:30.868Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -6398,6 +6398,162 @@
           "field": "ひっかけ（数字・例外）",
           "ok": true,
           "p": 2
+        }
+      ]
+    },
+    {
+      "id": "mt_1797207929889_6p0yhn",
+      "date": "2026-12-14",
+      "name": "本免",
+      "testId": "honmen_kiken",
+      "minutes": 3,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "危険予測（場面1）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "危険予測（場面1）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "危険予測（場面1）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "危険予測（場面2）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "危険予測（場面2）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "危険予測（場面2）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "危険予測（場面3）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "危険予測（場面3）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "危険予測（場面3）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "危険予測（場面4）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "危険予測（場面4）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "危険予測（場面4）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "危険予測（場面5）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "危険予測（場面5）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 15,
+          "subject": "本免",
+          "field": "危険予測（場面5）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 16,
+          "subject": "本免",
+          "field": "危険予測（場面6）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 17,
+          "subject": "本免",
+          "field": "危険予測（場面6）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 18,
+          "subject": "本免",
+          "field": "危険予測（場面6）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 19,
+          "subject": "本免",
+          "field": "危険予測（場面7）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 20,
+          "subject": "本免",
+          "field": "危険予測（場面7）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 21,
+          "subject": "本免",
+          "field": "危険予測（場面7）",
+          "ok": true,
+          "p": 1
         }
       ]
     }
