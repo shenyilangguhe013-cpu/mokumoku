@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-14T00:09:31.061Z",
+  "exportedAt": "2026-12-14T00:11:57.430Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -5392,6 +5392,148 @@
           "field": "標識",
           "ok": true,
           "p": 1
+        }
+      ]
+    },
+    {
+      "id": "mt_1797207116766_vl5xye",
+      "date": "2026-12-14",
+      "name": "本免",
+      "testId": "honmen_miss01",
+      "minutes": 3,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "本免",
+          "field": "追越し・追い抜き",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 2,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 3,
+          "subject": "本免",
+          "field": "駐車・停車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 4,
+          "subject": "本免",
+          "field": "駐車・停車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 5,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 6,
+          "subject": "本免",
+          "field": "駐車・停車",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 7,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 8,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 9,
+          "subject": "本免",
+          "field": "歩行者・自転車の保護",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 10,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 11,
+          "subject": "本免",
+          "field": "駐車・停車",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 12,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 13,
+          "subject": "本免",
+          "field": "追越し",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 14,
+          "subject": "本免",
+          "field": "高速道路",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 15,
+          "subject": "本免",
+          "field": "交差点",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 16,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 17,
+          "subject": "本免",
+          "field": "標識",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 18,
+          "subject": "本免",
+          "field": "駐車・停車",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 19,
+          "subject": "本免",
+          "field": "ひっかけ（数字・例外）",
+          "ok": true,
+          "p": 2
         }
       ]
     }
