@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-15T01:40:23.000Z",
+  "exportedAt": "2026-12-15T02:09:00.571Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10505,6 +10505,107 @@
         },
         {
           "cardId": "kenpo:110-3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1797300539626_v742cj",
+      "date": "2026-12-15",
+      "deckId": "kenpo_enshu",
+      "deckTitle": "憲法 これで完成演習(伊藤塾)",
+      "minutes": 29,
+      "rows": [
+        {
+          "cardId": "kenpo:103-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:113-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:112-1",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:109-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:110-1",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:107-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:112-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:110-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:103-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:106-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:113-2",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:112-3",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:104-4",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:109-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:104-1",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:108-5",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:105-1",
+          "ok": false
+        },
+        {
+          "cardId": "kenpo:108-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:100-4",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:106-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:105-2",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:102-3",
+          "ok": true
+        },
+        {
+          "cardId": "kenpo:108-2",
           "ok": true
         }
       ]
