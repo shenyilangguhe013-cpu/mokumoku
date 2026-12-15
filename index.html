@@ -8494,6 +8494,38 @@
         var b = row.querySelector("button"); b.textContent = "デッキを入れ直す"; b.classList.add("ghost");
       });
     })();
+    (function(){
+      var row = document.createElement("div");
+      row.style.cssText = "margin:8px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line,#ddd)";
+      row.innerHTML = '<b>補足の追加（説の中身など）</b><p class="config-note">取り込み済みのデッキの該当カードの先頭に【補足】を足します。ファイル（kenpo_hosoku.json）を選んでください。何回選んでも二重にはなりません。他のデッキは消えません。</p><div class="mt-row-btns"><button class="btn ghost" type="button">補足ファイルを選ぶ</button></div><input type="file" style="display:none"><p class="config-note msg"></p>';
+      var f = row.querySelector("input"), msg = row.querySelector(".msg");
+      row.querySelector("button").onclick = function(){ f.click(); };
+      f.onchange = function(){
+        var file = f.files && f.files[0]; if(!file) return;
+        var r = new FileReader();
+        r.onload = function(){
+          try{
+            var o = JSON.parse(r.result);
+            if(!o || !o.patch || typeof o.patch !== "object") throw new Error("補足ファイルの形式が違います");
+            dkGet().then(function(dk){
+              if(!dk || !dk.decks) throw new Error("先にデッキを取り込んでください");
+              var n = 0;
+              Object.keys(dk.decks).forEach(function(k){
+                (dk.decks[k].cards || []).forEach(function(c){
+                  var p = o.patch[c.id]; if(!p) return;
+                  var cur = String(c.s || "");
+                  if(cur.indexOf("【補足】") === 0) cur = cur.replace(/^【補足】[\s\S]*?\n\n/, "");
+                  c.s = p + "\n\n" + cur; n++;
+                });
+              });
+              return dkPut(dk).then(function(){ msg.textContent = n + "枚に補足を入れました。アプリを読み込み直してください。"; try{ if(typeof icLoadDecks === "function") icLoadDecks(); }catch(e){} });
+            }).catch(function(err){ msg.textContent = "入れられませんでした：" + (err && err.message || err); });
+          }catch(err){ msg.textContent = "入れられませんでした：" + err.message; }
+        };
+        r.readAsText(file);
+      };
+      box.appendChild(row);
+    })();
     BANKS.forEach(function(B){
       var b = load(B.key), row = document.createElement("div");
       row.style.cssText = "margin:8px 0;padding-top:8px;border-top:1px solid var(--line,#ddd)";
