@@ -38,8 +38,5 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Smoke debug (試し用)
-        run: node .github/scripts/smoke-debug.js || true
-
       - name: Run smoke test
         run: npm test
