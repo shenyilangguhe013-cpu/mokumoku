@@ -25,10 +25,11 @@ jobs:
           node -e "
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const m = html.match(/<script>([\s\S]*)<\/script>/);
-          if (!m) throw new Error('script tag not found in index.html');
-          new Function(m[1]);
-          console.log('embedded JS syntax OK');
+          // <script> が複数あっても、1つずつ切り出して文法を確かめる
+          const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+          if (!blocks.length) throw new Error('script tag not found in index.html');
+          blocks.forEach((code, i) => new Function(code));
+          console.log('embedded JS syntax OK (' + blocks.length + ' blocks)');
           "
 
       - name: Install dependencies

@@ -6,6 +6,8 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const INDEX_HTML = path.resolve(__dirname, "..", "..", "index.html");
+// 国際関係ブリーフを組み直した版の目印(KK_EPOCH)。これと違う版の目印・既読はアプリが取り込まないので、テストのデータにも同じ版を付ける
+const KK_EPOCH_NOW = (fs.readFileSync(INDEX_HTML, "utf8").match(/const KK_EPOCH = \{ kokusai: "([^"]+)" \}/) || [])[1];
 
 function assert(cond, message) {
   if (!cond) throw new Error("ASSERT FAILED: " + message);
@@ -66,7 +68,8 @@ function planMockBody(opts) {
 
 // 一問一答のデータ(data/ichimon/)の模擬。file:// のページからはfetchできないため、ページ内のfetchを差し替えて返す。
 const ICHIMON_FIXTURE = {
-  "data/toeic/index.json": { version: 1, sets: [] },   // TOEIC Part5〜7(問題セットなし)
+  "data/toeic/index.json": { version: 1, sets: [] },
+  "data/toeic/score_history.json": { scores: [] },   // TOEIC公式スコアの推移(記録なし)   // TOEIC Part5〜7(問題セットなし)
   "data/minitests/index.json": { version: 1, tests: [{ id: "t_mt", date: "2026-10-30", name: "水曜A", title: "テスト2問", file: "t_mt.json" }] },   // 問題文つきミニテストの目次
   "data/minitests/videos/t_mt.json": { id: "t_mt", createdAt: "2026-10-30", videos: { "1": [{ id: "abcdefghijk", title: "テスト動画", channel: "NHK" }] } },   // 解説動画
   "data/minitests/t_mt.json": { id: "t_mt", date: "2026-10-30", name: "水曜A", title: "テスト2問", questions: [
@@ -124,6 +127,14 @@ async function main() {
     const pg = await rawNewPage(...args);
     await stubFonts(pg);
     await pg.addInitScript(stubIchimonFetch, ICHIMON_FIXTURE);
+    // 本番のデータ(追加タスク・タスクの関連づけ・講義の範囲・タスクの履歴)は日々変わるので、テストでは空の内容にする
+    // (各テストが自分で差し替えるときは、あとから登録したほうが優先される)
+    const emptyData = { "extra_tasks.json": { days: {} }, "task_links.json": {}, "lecture_scope.json": {}, "tasks_history.json": { days: {} } };
+    for (const [name, body] of Object.entries(emptyData)) {
+      await pg.route("https://raw.githubusercontent.com/**/data/" + name + "*", (route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) })
+      );
+    }
     // 一問一答の共有ファイル(raw)は、まだ無いので、空の内容を返す(404だとコンソールにエラーが出るため)
     await pg.route("https://raw.githubusercontent.com/**/ichimon_results.json*", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: 1, sessions: [] }) })
@@ -194,11 +205,9 @@ async function main() {
   await page.click('nav.tabbar button[data-tab="room"]');
 
   // ワンタップ入室 → 途中終了 → 完了モーダル → 閉じる のフローを確認
-  // 勉強の開始は「資格の勉強」1本だけ(大学の課題の選択は削除済み)
-  assert((await page.locator('[data-action="choose-type"]').count()) === 1, "only one start button (資格の勉強) should exist");
-  assert((await page.locator('[data-action="choose-type"][data-type="assignment"]').count()) === 0, "the 大学の課題 start button should be gone");
-  await page.click('[data-action="choose-type"][data-type="qualification"]');
-  await page.waitForTimeout(100);
+  // 勉強の開始は、時間のホイールと科目を選んで「この内容で始める」だけ(種類を選ぶボタンは削除済み)
+  assert((await page.locator('[data-action="choose-type"]').count()) === 0, "the type buttons (資格の勉強/大学の課題) should be gone");
+  assert((await page.locator("#room-start #subject-select").count()) === 1, "the subject picker should be shown right away");
   await page.click('[data-action="start-session"]');
   await page.waitForTimeout(300);
   assert(
@@ -381,7 +390,6 @@ async function main() {
     page.locator(`[data-action="${action}"][data-tag="${tag}"]`).getAttribute("aria-pressed");
 
   // タイマー: 科目「政治学」で開始 → 終了 → 復習をオン → 政治学が最初から選ばれている
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "政治学");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -397,7 +405,6 @@ async function main() {
   assert(JSON.stringify(reviewedTags) === JSON.stringify(["政治学"]), "the record should be saved with the preselected review tag, got: " + JSON.stringify(reviewedTags));
 
   // 復習の対象外の科目(憲法)では、自動では選ばれない
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "憲法");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -409,7 +416,6 @@ async function main() {
   await reviewPage.click('[data-action="close-modal"]');
 
   // 数的処理も復習の対象: 科目「数的処理」で復習をオンにすると、数的処理が最初から選ばれる(演習 数的処理も数的処理として)
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "演習　数的処理");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -641,7 +647,6 @@ async function main() {
   await autoPage.goto("file://" + INDEX_HTML);
   const finishOneSession = async () => {
     await autoPage.click('nav.tabbar button[data-tab="room"]');
-    await autoPage.click('[data-action="choose-type"][data-type="qualification"]');
     await autoPage.click('[data-action="start-session"]');
     await autoPage.click('[data-action="stop-session"]');
     await autoPage.click('[data-action="close-modal"]');
@@ -789,8 +794,9 @@ async function main() {
   await icPage.click('#mttest-card [data-mt-repick="1"]');
   await icPage.click('#mttest-card [data-mt-pick="1"][data-v="1"]');
   await icPage.click('#mttest-card [data-mt-tksave="1"]');
-  await icPage.waitForSelector('#mttest-card .mt-wrong');
-  assert((await icPage.locator("#mttest-card .mt-wrong").innerText()).includes("×1"), "mini test: the list should show how many questions were wrong last time");
+  // ×の数は「もう一度解く」の行に出る(「まだ解いていない」「振り返り」の行にも同じ印があるので、行を指定する)
+  await icPage.waitForSelector('#mttest-card [data-ic-lp="mt:t_mt"] .mt-wrong');
+  assert((await icPage.locator('#mttest-card [data-ic-lp="mt:t_mt"] .mt-wrong').innerText()).includes("×1"), "mini test: the list should show how many questions were wrong last time");
   // 詳細は長押し(右クリック)のシートに出す: ×だけ解く
   await icPage.dispatchEvent('#mttest-card [data-ic-lp="mt:t_mt"]', "contextmenu");
   assert((await icPage.locator("#ic-sheet").innerText()).includes("前回×だけ解く（1問）"), "mini test: the detail sheet should offer the wrong-only mode");
@@ -868,10 +874,12 @@ async function main() {
   assert((await icPage.locator("#ichimon-card").innerText()).includes("7分"), "history should show the edited minutes");
   const icStored = await icPage.evaluate(() => JSON.parse(localStorage.getItem("mokumoku_ichimon_v1")));
   assert(icStored.sessions.length === 2 && Object.keys(icStored.cards).length === 4, "ichimon results should be saved on this device");
+  // 解いた時間は、学習記録に科目「一問一答」として残る(11/12〜)。ミニテストは作らない
+  const icRecs = JSON.parse((await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) || "[]");
   assert(
-    (await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) === null &&
+    icRecs.every((r) => r.subject === "一問一答") &&
       (await icPage.evaluate(() => localStorage.getItem("mokumoku_minitests_v1"))) === null,
-    "ichimon must not create study records or minitests"
+    "ichimon may only add 一問一答 study records and must not create minitests, got: " + JSON.stringify(icRecs.map((r) => r.subject))
   );
   // 端末間の共有: 他の端末の結果を取り込み、終了時に統合して data/ichimon_results.json に保存する
   const icSyncPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -901,7 +909,7 @@ async function main() {
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
   // 目印と設定の共有(data/app_state.json): 他の端末の試験日・ブックマーク・既読を取り込み、この端末の分とあわせて書き戻す
-  const stRemote = { version: 1, bm: { kokusai: { "7": { on: true, at: 2000000000000 } } }, read: { kokusai: [3] }, last: {}, exam: { value: "2027-03-01", at: 2000000000000 },
+  const stRemote = { version: 1, epoch: { kokusai: KK_EPOCH_NOW }, bm: { kokusai: { "7": { on: true, at: 2000000000000 } } }, read: { kokusai: [3] }, last: {}, exam: { value: "2027-03-01", at: 2000000000000 },
     game: { hi: { all: 120 }, plays: 4, bestCombo: 6 }, checks: { [todayStr()]: { ids: ["t1"], at: Date.now() - 60000 } } };
   await icSyncPage.route("**/today_tasks.json*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ date: todayStr(), isRestDay: false, tasks: [{ id: "t1", text: "チェック共有A" }, { id: "t2", text: "チェック共有B" }] }) }));
   // ほかの共有ファイル(学習記録・ミニテスト・国際ブリーフの正誤)は、空の内容を返す
@@ -921,7 +929,7 @@ async function main() {
     stPutBody = JSON.parse(req.postData());
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
-  await icSyncPage.addInitScript(() => { try { localStorage.setItem("kokusai_bookmarks_v1", JSON.stringify([2])); localStorage.setItem("kokusai_read_v1", JSON.stringify([1])); } catch (e) {} });
+  await icSyncPage.addInitScript((ep) => { try { localStorage.setItem("mokumoku_kk_epoch_kokusai", ep); localStorage.setItem("kokusai_bookmarks_v1", JSON.stringify([2])); localStorage.setItem("kokusai_read_v1", JSON.stringify([1])); } catch (e) {} }, KK_EPOCH_NOW);
   await icSyncPage.goto("file://" + INDEX_HTML);
   await icSyncPage.click('nav.tabbar button[data-tab="ichimon"]');
   // 直近の結果は、デッキの長押し(右クリック)で開く詳細シートに出る。同期で取り込まれるまで待つ
@@ -934,16 +942,17 @@ async function main() {
     return ok;
   });
   await icSyncPage.waitForFunction(() => localStorage.getItem("mokumoku_exam_date_v1") === "2027-03-01");
-  const stLocal = await icSyncPage.evaluate(() => ({ bm: JSON.parse(localStorage.getItem("kokusai_bookmarks_v1")), read: JSON.parse(localStorage.getItem("kokusai_read_v1")), game: JSON.parse(localStorage.getItem("mokumoku_game_v1")) }));
+  const stLocal = await icSyncPage.evaluate(() => ({ bm: JSON.parse(localStorage.getItem("kokusai_bookmarks_v1")), read: JSON.parse(localStorage.getItem("kokusai_read_v1")) }));
   assert(stLocal.bm.includes(2) && stLocal.bm.includes(7), "state sync: bookmarks from both devices should be kept, got " + JSON.stringify(stLocal.bm));
   assert(stLocal.read.includes(1) && stLocal.read.includes(3), "state sync: read marks should be added together, got " + JSON.stringify(stLocal.read));
-  assert(stLocal.game.hi.all === 120 && stLocal.game.plays === 4, "state sync: the game record should be taken from the other device");
   for (let i = 0; i < 75 && !stPutBody; i++) await icSyncPage.waitForTimeout(200);
   assert(stPutBody && stPutBody.message.includes("目印と設定"), "state sync: the merged file should be written back");
 
   const stPut = JSON.parse(Buffer.from(stPutBody.content, "base64").toString("utf8"));
   assert(stPut.bm.kokusai["2"].on === true && stPut.bm.kokusai["7"].on === true && stPut.exam.value === "2027-03-01", "state sync: the written file should hold both devices' marks");
+  // 選択中のデッキを再タップすると出題の設定がしまわれる(12/7〜)。設定が見えていなければ、もう一度タップして開く
   await icSyncPage.click('[data-ic-deck="t_ox"]');
+  if (!(await icSyncPage.locator('[data-ic-order="seq"]').isVisible())) await icSyncPage.click('[data-ic-deck="t_ox"]');
   await icSyncPage.click('[data-ic-order="seq"]');
   await icSyncPage.click("[data-ic-start]");
   await icSyncPage.keyboard.press("o");
@@ -1189,8 +1198,10 @@ async function main() {
   await icFailPage.click('nav.tabbar button[data-tab="ichimon"]');
   await icFailPage.waitForFunction(() => /データを読み込めませんでした/.test(document.getElementById("ichimon-card").textContent));
   await icFailPage.click('nav.tabbar button[data-tab="tasks"]');
-  assert((await icFailPage.locator("#minitest-card").innerText()).includes("ミニテストを記録"), "other cards keep working when ichimon fails");
-  assert(!(await icFailPage.locator("#minitest-card").innerText()).includes("問題つきミニテスト"), "question-based mini tests are no longer on the tasks tab");
+  // 「ミニテストを記録（手入力）」カードは非表示にした(12/8)ので、今日のタスクのカードが表示できることを確かめる
+  assert((await icFailPage.locator("#today-tasks").innerText()).trim().length > 0, "other cards keep working when ichimon fails");
+  assert(await icFailPage.locator("#minitest-card").evaluate((el) => el.classList.contains("view-hidden")), "the hand-entry mini test card stays hidden");
+  assert(!(await icFailPage.locator("#minitest-card").textContent()).includes("問題つきミニテスト"), "question-based mini tests are no longer on the tasks tab");
   await icFailPage.click('nav.tabbar button[data-tab="ichimon"]');
   await icFailPage.click('#ic-seg [data-ic-seg="mt"]');
   assert((await icFailPage.locator("#mttest-card").innerText()).includes("問題つきミニテスト"), "question-based mini tests live on the ichimon tab");
@@ -1280,28 +1291,7 @@ async function main() {
   const goalSt = await goalPage.evaluate(() => JSON.parse(localStorage.getItem("mokumoku_taskStatus_v1_" + new Date().toISOString().slice(0, 10)) || localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith("mokumoku_taskStatus_v1_")) || "") || "{}"));
   assert(goalSt.review10 === true, "review goal: the achievement should be saved with the task checks, got " + JSON.stringify(goalSt));
 
-  // ゲーム(タイムアタック): スタート→答える→タイムアップで結果とハイスコア、一問一答の記録にも入る
-  const gmPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  gmPage.on("console", (msg) => { if (msg.type() === "error") errors.push("console.error(game): " + msg.text()); });
-  gmPage.on("pageerror", (err) => errors.push("pageerror(game): " + err.message));
-  await gmPage.goto("file://" + INDEX_HTML);
-  await gmPage.click('nav.tabbar button[data-tab="ichimon"]');
-  await gmPage.click('#ic-seg [data-ic-seg="game"]');
-  await gmPage.waitForSelector('#game-card [data-gm="start"]:not([disabled])');
-  await gmPage.click('#game-card [data-gm-src="t_ox"]');
-  await gmPage.click('#game-card [data-gm="start"]');
-  await gmPage.waitForSelector("#game-time");
-  assert(await gmPage.locator("#ic-seg").evaluate(el => el.classList.contains("view-hidden")), "game: the tab switch should be hidden while playing");
-  const gmCard = await gmPage.evaluate(() => { const g = window.__mokuGame(); return g.queue[g.i].card; });
-  await gmPage.click(`#game-card [data-gm="${gmCard.ok ? "o" : "x"}"]`);
-  assert((await gmPage.locator("#game-card .gm-score").innerText()).startsWith("10"), "game: a correct answer should score 10 points");
-  await gmPage.evaluate(() => { window.__mokuGame().endAt = Date.now() - 1; });
-  await gmPage.waitForSelector("#game-card .gm-final");
-  assert((await gmPage.locator("#game-card").innerText()).includes("ハイスコア更新"), "game: the first score should be a new high score");
-  const gmStored = await gmPage.evaluate(() => JSON.parse(localStorage.getItem("mokumoku_ichimon_v1")));
-  assert(gmStored.sessions.length === 1 && gmStored.sessions[0].deckId === "t_ox" && gmStored.cards[gmCard.id].ok === true, "game: the answered card should be recorded like a normal ichimon answer");
-  await gmPage.click('#game-card [data-gm="back"]');
-  assert((await gmPage.locator("#game-card .gm-hi").innerText()).includes("10"), "game: the high score should be remembered");
+  // ゲーム(タイムアタック)は、アプリから削除済みのため、テストも外した
 
   // 朝の最初の画面(試験までの日数・今日のタスク・ペース判定)、夜の振り返り、解く入口(今日の復習)
   const mornPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -1332,7 +1322,7 @@ async function main() {
     const snap = window.__mokuState.snapshot();
     snap.bm.kokusai = { "5": { on: false, at: 2000 }, "6": { on: true, at: 1000 } };
     snap.checks = { "2099-01-01": { ids: ["a"], at: 500 } };
-    const remote = { bm: { kokusai: { "5": { on: true, at: 1000 }, "6": { on: false, at: 3000 } } }, checks: { "2099-01-01": { ids: ["b"], at: 900 } } };
+    const remote = { epoch: { kokusai: localStorage.getItem("mokumoku_kk_epoch_kokusai") }, bm: { kokusai: { "5": { on: true, at: 1000 }, "6": { on: false, at: 3000 } } }, checks: { "2099-01-01": { ids: ["b"], at: 900 } } };
     snap.ic = { deckId: "a", order: "seq", at: 1000, perDeck: {} };
     remote.ic = { deckId: "b", order: "shuffle", at: 2000, perDeck: { b: { filter: "wrong", group: "", src: "" } } };
     const r = window.__mokuState.merge(snap, remote);
