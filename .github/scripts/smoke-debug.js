@@ -902,14 +902,16 @@ async function main() {
   assert((await icPage.locator("#ichimon-card").innerText()).includes("7分"), "history should show the edited minutes");
   var icStored = await icPage.evaluate(() => JSON.parse(localStorage.getItem("mokumoku_ichimon_v1")));
   assert(icStored.sessions.length === 2 && Object.keys(icStored.cards).length === 4, "ichimon results should be saved on this device");
+  // 解いた時間は、学習記録に科目「一問一答」として残る(11/12〜)。ミニテストは作らない
+  var icRecs = JSON.parse((await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) || "[]");
   assert(
-    (await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) === null &&
+    icRecs.every((r) => r.subject === "一問一答") &&
       (await icPage.evaluate(() => localStorage.getItem("mokumoku_minitests_v1"))) === null,
-    "ichimon must not create study records or minitests"
+    "ichimon may only add 一問一答 study records and must not create minitests, got: " + JSON.stringify(icRecs.map((r) => r.subject))
   );
   // 端末間の共有: 他の端末の結果を取り込み、終了時に統合して data/ichimon_results.json に保存する
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=883; try {
+  __sec=885; try {
   var icSyncPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   icSyncPage.on("console", (msg) => { if (msg.type() === "error") errors.push("console.error(ichimon sync): " + msg.text()); });
   icSyncPage.on("pageerror", (err) => errors.push("pageerror(ichimon sync): " + err.message));
@@ -978,7 +980,9 @@ async function main() {
 
   var stPut = JSON.parse(Buffer.from(stPutBody.content, "base64").toString("utf8"));
   assert(stPut.bm.kokusai["2"].on === true && stPut.bm.kokusai["7"].on === true && stPut.exam.value === "2027-03-01", "state sync: the written file should hold both devices' marks");
+  // 選択中のデッキを再タップすると出題の設定がしまわれる(12/7〜)。設定が見えていなければ、もう一度タップして開く
   await icSyncPage.click('[data-ic-deck="t_ox"]');
+  if (!(await icSyncPage.locator('[data-ic-order="seq"]').isVisible())) await icSyncPage.click('[data-ic-deck="t_ox"]');
   await icSyncPage.click('[data-ic-order="seq"]');
   await icSyncPage.click("[data-ic-start]");
   await icSyncPage.keyboard.press("o");
@@ -1010,7 +1014,7 @@ async function main() {
 
   // 国際関係ブリーフ: 一覧(欠番はタップ不可)・ブックマーク・まちがい集(解き直して正解すると消える)。
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=982; try {
+  __sec=986; try {
   var kkPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   kkPage.on("console", (msg) => { if (msg.type() === "error") errors.push("console.error(kokusai): " + msg.text()); });
   kkPage.on("pageerror", (err) => errors.push("pageerror(kokusai): " + err.message));
@@ -1097,7 +1101,7 @@ async function main() {
 
   // タスクから勉強を始める: 科目・時間・題名を引き継いでタイマーが始まり、予定の時間までやり切るとタスクにチェックが付く。
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1067; try {
+  __sec=1071; try {
   var tsPage = await browser.newPage({ viewport: { width: 390, height: 900 } });
   tsPage.on("pageerror", (err) => errors.push("pageerror(taskstart): " + err.message));
   await tsPage.route("**/today_tasks.json*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
@@ -1175,7 +1179,7 @@ async function main() {
 
   // 「数的処理 解き直し」のタスクから始めて終えると、復習として記録する設定が最初からオンで、数的処理が選ばれている
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1143; try {
+  __sec=1147; try {
   var rvPage = await browser.newPage({ viewport: { width: 390, height: 900 } });
   rvPage.on("pageerror", (err) => errors.push("pageerror(taskreview): " + err.message));
   await rvPage.route("**/today_tasks.json*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
@@ -1192,7 +1196,7 @@ async function main() {
 
   // 記録の手動追加: 前回の時間・科目を、次の初期値にする(日付とメモは毎回あたらしく)
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1158; try {
+  __sec=1162; try {
   var manPage = await browser.newPage({ viewport: { width: 390, height: 900 } });
   manPage.on("pageerror", (err) => errors.push("pageerror(manual): " + err.message));
   await manPage.route("**/today_tasks.json*", (route) => route.fulfill({ status: 404, body: "" }));
@@ -1225,7 +1229,7 @@ async function main() {
 
   // データが読み込めないときも、ほかの機能に影響しない
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1189; try {
+  __sec=1193; try {
   var icFailPage = await rawNewPage({ viewport: { width: 390, height: 844 } });
   await stubFonts(icFailPage);
   icFailPage.on("pageerror", (err) => errors.push("pageerror(ichimon fail): " + err.message));
@@ -1244,7 +1248,7 @@ async function main() {
 
   // ミニテストの保存: 1問ずつ答えている間はGitHubに書かず、「採点を保存」を押したときに1回だけ書く(連続の書き込みで競合して保存に失敗するのを防ぐ)
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1206; try {
+  __sec=1210; try {
   var mtSavePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   mtSavePage.on("pageerror", (err) => errors.push("pageerror(mt save): " + err.message));
   await mtSavePage.addInitScript(() => { try { localStorage.setItem("mokumoku_gh_token_v1", "github_pat_x"); localStorage.setItem("mokumoku_ic_tab", "mt"); } catch (e) {} });
@@ -1275,7 +1279,7 @@ async function main() {
 
   // 絞り込みの記録: 前回の選び方(デッキ・絞り込み・分野・順序)が、次に開いたときの初期値になる
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1235; try {
+  __sec=1239; try {
   var selPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   selPage.on("pageerror", (err) => errors.push("pageerror(sel): " + err.message));
   await selPage.goto("file://" + INDEX_HTML);
@@ -1296,7 +1300,7 @@ async function main() {
 
   // 日ごとの学習時間(ランキングタブ): 日付ごとの合計・棒・科目の内訳、期間の切替
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1254; try {
+  __sec=1258; try {
   var dlPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   dlPage.on("pageerror", (err) => errors.push("pageerror(daily): " + err.message));
   await dlPage.addInitScript((today) => {
@@ -1320,7 +1324,7 @@ async function main() {
 
   // 今日の復習の1日の目標(10問): 今日のタスクに「今日の復習」の項目が出て、10問答えると達成になる
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1276; try {
+  __sec=1280; try {
   var goalPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   goalPage.on("pageerror", (err) => errors.push("pageerror(review goal): " + err.message));
   await goalPage.route("**/today_tasks.json*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ date: todayStr(), isRestDay: false, tasks: [{ id: "g1", text: "憲法 講義1コマ", subject: "憲法", minutes: 60 }] }) }));
@@ -1339,7 +1343,7 @@ async function main() {
 
   // 朝の最初の画面(試験までの日数・今日のタスク・ペース判定)、夜の振り返り、解く入口(今日の復習)
   } catch (e) { __fails.push("L"+__sec+": "+String(e.message||e).split("\n")[0]); }
-  __sec=1293; try {
+  __sec=1297; try {
   var mornPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   mornPage.on("console", (msg) => { if (msg.type() === "error") errors.push("console.error(morning): " + msg.text()); });
   mornPage.on("pageerror", (err) => errors.push("pageerror(morning): " + err.message));

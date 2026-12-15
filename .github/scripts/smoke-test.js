@@ -874,10 +874,12 @@ async function main() {
   assert((await icPage.locator("#ichimon-card").innerText()).includes("7分"), "history should show the edited minutes");
   const icStored = await icPage.evaluate(() => JSON.parse(localStorage.getItem("mokumoku_ichimon_v1")));
   assert(icStored.sessions.length === 2 && Object.keys(icStored.cards).length === 4, "ichimon results should be saved on this device");
+  // 解いた時間は、学習記録に科目「一問一答」として残る(11/12〜)。ミニテストは作らない
+  const icRecs = JSON.parse((await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) || "[]");
   assert(
-    (await icPage.evaluate(() => localStorage.getItem("mokumoku_records_v1"))) === null &&
+    icRecs.every((r) => r.subject === "一問一答") &&
       (await icPage.evaluate(() => localStorage.getItem("mokumoku_minitests_v1"))) === null,
-    "ichimon must not create study records or minitests"
+    "ichimon may only add 一問一答 study records and must not create minitests, got: " + JSON.stringify(icRecs.map((r) => r.subject))
   );
   // 端末間の共有: 他の端末の結果を取り込み、終了時に統合して data/ichimon_results.json に保存する
   const icSyncPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -948,7 +950,9 @@ async function main() {
 
   const stPut = JSON.parse(Buffer.from(stPutBody.content, "base64").toString("utf8"));
   assert(stPut.bm.kokusai["2"].on === true && stPut.bm.kokusai["7"].on === true && stPut.exam.value === "2027-03-01", "state sync: the written file should hold both devices' marks");
+  // 選択中のデッキを再タップすると出題の設定がしまわれる(12/7〜)。設定が見えていなければ、もう一度タップして開く
   await icSyncPage.click('[data-ic-deck="t_ox"]');
+  if (!(await icSyncPage.locator('[data-ic-order="seq"]').isVisible())) await icSyncPage.click('[data-ic-deck="t_ox"]');
   await icSyncPage.click('[data-ic-order="seq"]');
   await icSyncPage.click("[data-ic-start]");
   await icSyncPage.keyboard.press("o");
