@@ -66,7 +66,8 @@ function planMockBody(opts) {
 
 // 一問一答のデータ(data/ichimon/)の模擬。file:// のページからはfetchできないため、ページ内のfetchを差し替えて返す。
 const ICHIMON_FIXTURE = {
-  "data/toeic/index.json": { version: 1, sets: [] },   // TOEIC Part5〜7(問題セットなし)
+  "data/toeic/index.json": { version: 1, sets: [] },
+  "data/toeic/score_history.json": { scores: [] },   // TOEIC公式スコアの推移(記録なし)   // TOEIC Part5〜7(問題セットなし)
   "data/minitests/index.json": { version: 1, tests: [{ id: "t_mt", date: "2026-10-30", name: "水曜A", title: "テスト2問", file: "t_mt.json" }] },   // 問題文つきミニテストの目次
   "data/minitests/videos/t_mt.json": { id: "t_mt", createdAt: "2026-10-30", videos: { "1": [{ id: "abcdefghijk", title: "テスト動画", channel: "NHK" }] } },   // 解説動画
   "data/minitests/t_mt.json": { id: "t_mt", date: "2026-10-30", name: "水曜A", title: "テスト2問", questions: [
@@ -124,6 +125,14 @@ async function main() {
     const pg = await rawNewPage(...args);
     await stubFonts(pg);
     await pg.addInitScript(stubIchimonFetch, ICHIMON_FIXTURE);
+    // 本番のデータ(追加タスク・タスクの関連づけ・講義の範囲・タスクの履歴)は日々変わるので、テストでは空の内容にする
+    // (各テストが自分で差し替えるときは、あとから登録したほうが優先される)
+    const emptyData = { "extra_tasks.json": { days: {} }, "task_links.json": {}, "lecture_scope.json": {}, "tasks_history.json": { days: {} } };
+    for (const [name, body] of Object.entries(emptyData)) {
+      await pg.route("https://raw.githubusercontent.com/**/data/" + name + "*", (route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) })
+      );
+    }
     // 一問一答の共有ファイル(raw)は、まだ無いので、空の内容を返す(404だとコンソールにエラーが出るため)
     await pg.route("https://raw.githubusercontent.com/**/ichimon_results.json*", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: 1, sessions: [] }) })
@@ -194,11 +203,9 @@ async function main() {
   await page.click('nav.tabbar button[data-tab="room"]');
 
   // ワンタップ入室 → 途中終了 → 完了モーダル → 閉じる のフローを確認
-  // 勉強の開始は「資格の勉強」1本だけ(大学の課題の選択は削除済み)
-  assert((await page.locator('[data-action="choose-type"]').count()) === 1, "only one start button (資格の勉強) should exist");
-  assert((await page.locator('[data-action="choose-type"][data-type="assignment"]').count()) === 0, "the 大学の課題 start button should be gone");
-  await page.click('[data-action="choose-type"][data-type="qualification"]');
-  await page.waitForTimeout(100);
+  // 勉強の開始は、時間のホイールと科目を選んで「この内容で始める」だけ(種類を選ぶボタンは削除済み)
+  assert((await page.locator('[data-action="choose-type"]').count()) === 0, "the type buttons (資格の勉強/大学の課題) should be gone");
+  assert((await page.locator("#room-start #subject-select").count()) === 1, "the subject picker should be shown right away");
   await page.click('[data-action="start-session"]');
   await page.waitForTimeout(300);
   assert(
@@ -381,7 +388,6 @@ async function main() {
     page.locator(`[data-action="${action}"][data-tag="${tag}"]`).getAttribute("aria-pressed");
 
   // タイマー: 科目「政治学」で開始 → 終了 → 復習をオン → 政治学が最初から選ばれている
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "政治学");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -397,7 +403,6 @@ async function main() {
   assert(JSON.stringify(reviewedTags) === JSON.stringify(["政治学"]), "the record should be saved with the preselected review tag, got: " + JSON.stringify(reviewedTags));
 
   // 復習の対象外の科目(憲法)では、自動では選ばれない
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "憲法");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -409,7 +414,6 @@ async function main() {
   await reviewPage.click('[data-action="close-modal"]');
 
   // 数的処理も復習の対象: 科目「数的処理」で復習をオンにすると、数的処理が最初から選ばれる(演習 数的処理も数的処理として)
-  await reviewPage.click('[data-action="choose-type"][data-type="qualification"]');
   await reviewPage.selectOption("#subject-select", "演習　数的処理");
   await reviewPage.click('[data-action="start-session"]');
   await reviewPage.click('[data-action="stop-session"]');
@@ -641,7 +645,6 @@ async function main() {
   await autoPage.goto("file://" + INDEX_HTML);
   const finishOneSession = async () => {
     await autoPage.click('nav.tabbar button[data-tab="room"]');
-    await autoPage.click('[data-action="choose-type"][data-type="qualification"]');
     await autoPage.click('[data-action="start-session"]');
     await autoPage.click('[data-action="stop-session"]');
     await autoPage.click('[data-action="close-modal"]');
