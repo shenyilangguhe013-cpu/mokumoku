@@ -351,7 +351,7 @@
    },
    "kenpo_enshu": {
     "filter": "unseen",
-    "group": "3. 人権総論",
+    "group": "11. 内閣",
     "src": ""
    },
    "eigo_fusen": {
@@ -398,7 +398,7 @@
   "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1797090196599
+  "at": 1797293281572
  },
- "updatedAt": "2026-12-15T00:07:55.072Z"
+ "updatedAt": "2026-12-15T00:09:21.264Z"
 }
