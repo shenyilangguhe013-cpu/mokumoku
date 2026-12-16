@@ -3466,6 +3466,21 @@
     if(!sec && !rows) return "";
     return `<div class="mt-optx" style="margin-top:6px">📖 教科書（国際関係）${sec}${rows}</div>`;
   }
+  async function kzPagePhotos(qs, bank){
+    let tok = null, map = null;
+    try{ tok = localStorage.getItem("mokumoku_gh_token_v1"); map = (JSON.parse(localStorage.getItem("mokumoku_kzpages_v1") || "null") || {})[bank]; }catch(e){}
+    if(!map || typeof window.kanzenFigGet !== "function" || typeof window.enshuPageFetch !== "function") return qs;
+    const pdf = "kz_" + bank;
+    const one = async pg => { const k = "enshu:" + pdf + ":" + pg; const c = await window.kanzenFigGet(k); if(c && c.length) return true; if(!tok) return false; try{ await window.enshuPageFetch(pdf, pg, tok); return true; }catch(e){ return false; } };
+    const work = Promise.all(qs.map(async q => {
+      if(q.fig || !q.options || !q.options.length || q.kz == null || !map[String(q.kz)]) return q;
+      const pgs = String(map[String(q.kz)]).split("_");
+      const oks = await Promise.all(pgs.map(one));
+      if(!oks.every(Boolean)) return q;
+      return Object.assign({}, q, { fig: "enshu:" + pdf + ":" + pgs.join("_"), imgq: true, options: ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"].slice(0, q.options.length) });
+    }));
+    return await Promise.race([work, new Promise(res => setTimeout(() => res(qs), 12000))]);
+  }
   async function kzPagesLoad(){
     if(window.__kzPages) return window.__kzPages;
     try{ const r = await fetch("data/briefs/kokusai/kanzen_pages.json", { cache: "no-cache" }); if(r.ok) window.__kzPages = await r.json(); }catch(err){}
@@ -6346,6 +6361,8 @@
               return Object.assign({}, q, { stem: p.stem + (broken ? "\n⚠ 数式が文字化けしています。「その他」の「これで完成」で、PDFを入れ直してください。" : ""), options: p.options, answer: Number(p.ans), explain: p.exp || "", fig: p.fig ? j.kanzen + ":" + p.no : "", imgq: !!(p.fig && p.imgq), xfig: p.xfig ? j.kanzen + ":x:" + p.no : "", pp: p.pp || "", ap: p.ap || "" });
             });
             qs = qs.map(q => Object.assign({}, q, { kzbank: j.kanzen }));
+            // 文字の問題は、問題ページの写真(非公開リポジトリ)で出す。写真を取れなかった問題は、文字のまま
+            try{ qs = await kzPagePhotos(qs, j.kanzen); }catch(e){}
           }
           // 数的処理は、文章の解説(AIが書いたもの・PDFから抜いた文字)を出さない。解説は完成テキストの写真だけ
           qs = qs.map(q => q.subject === "数的処理" ? Object.assign({}, q, { explain: "" }) : q);
@@ -7037,6 +7054,7 @@
             if(!(old && old.problems && old.problems.length)) localStorage.setItem(keys[id], JSON.stringify(b));
           }
         }
+        if(m.pages){ try{ const pm = await get(m.pages); if(pm && typeof pm === "object") localStorage.setItem("mokumoku_kzpages_v1", JSON.stringify(pm)); }catch(e){} }
         localStorage.setItem("mokumoku_autoload_v", m.v);
       }catch(e){}
     })();
@@ -8518,7 +8536,8 @@
   (function(){
     function hydrate(root){
       var els = (root.querySelectorAll ? root.querySelectorAll(".kzfig:not([data-done])") : []);
-      Array.prototype.forEach.call(els, function(e){ e.setAttribute("data-done", "1"); window.kanzenFigGet(e.getAttribute("data-kzfig")).then(function(imgs){
+      Array.prototype.forEach.call(els, function(e){ e.setAttribute("data-done", "1"); var fk = e.getAttribute("data-kzfig"), cm = /^(enshu:kz_\w+?):(\d+(?:_\d+)+)$/.exec(fk || "");
+        (cm ? Promise.all(cm[2].split("_").map(function(pg){ return window.kanzenFigGet(cm[1] + ":" + pg); })).then(function(r){ var a = []; r.forEach(function(x){ if(x && x.length) a = a.concat(x); }); return a; }) : window.kanzenFigGet(fk)).then(function(imgs){
         if(!imgs || !imgs.length) return;
         e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="' + (e.getAttribute("data-imgq") ? 'width:calc(100% + 28px);max-width:none;margin:6px 0 6px -14px;border:0;border-radius:0;background:#fff' : 'width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff') + '">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">' + (e.getAttribute("data-kzlabel") || "図") + '：タップで拡大</div>';
         if(e.getAttribute("data-imgq")){ var ps = e.previousElementSibling; if(ps && /(^|\s)(mt-stem|kk-q)(\s|$)/.test(ps.className)) ps.style.display = "none"; }   // 写真に問題文が写っているので、文字の問題文は隠す
