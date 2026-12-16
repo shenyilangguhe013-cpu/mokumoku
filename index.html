@@ -6998,9 +6998,9 @@
           if(!keys[id]) continue;
           const b = await get(m.banks[id]);
           if(b && Array.isArray(b.problems) && b.problems.length){
-            // 端末のPDF取り込み分に、写真の問題(図つき)があれば、そちらを残す
+            // 端末にすでに取り込み済みの問題があれば、そちらを残す(写真の問題などが消えないように)
             let old = null; try{ old = JSON.parse(localStorage.getItem(keys[id]) || "null"); }catch(e){}
-            if(!(old && old.problems && old.problems.some(p => p && p.fig))) localStorage.setItem(keys[id], JSON.stringify(b));
+            if(!(old && old.problems && old.problems.length)) localStorage.setItem(keys[id], JSON.stringify(b));
           }
         }
         localStorage.setItem("mokumoku_autoload_v", m.v);
