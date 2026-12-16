@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "isRestDay": false,
   "tasks": [
     {
       "id": "task1",
-      "text": "行政学 講義2コマ（約4時間）",
+      "text": "行政学 講義1コマ（約2時間）",
       "details": [
         "全22回・前日までの続きから"
       ],
       "subject": "行政学",
-      "minutes": 240,
+      "minutes": 120,
       "done": false
     },
     {
@@ -25,17 +25,6 @@
     },
     {
       "id": "task3",
-      "text": "ミニテストA（約20分）",
-      "details": [
-        "憲法（これで完成）・10問",
-        "紙に印刷して解く"
-      ],
-      "subject": null,
-      "minutes": 20,
-      "done": false
-    },
-    {
-      "id": "task4",
       "text": "数的処理の解き直し（約40分）",
       "details": [
         "数的推理の誤答から",
@@ -46,7 +35,7 @@
       "done": false
     },
     {
-      "id": "task5",
+      "id": "task4",
       "text": "文章理解 過去問ゼミ2問（約20分）",
       "details": [
         "現代文 No.003",
