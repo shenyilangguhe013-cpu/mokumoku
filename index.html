@@ -8449,7 +8449,7 @@
       var els = (root.querySelectorAll ? root.querySelectorAll(".kzfig:not([data-done])") : []);
       Array.prototype.forEach.call(els, function(e){ e.setAttribute("data-done", "1"); window.kanzenFigGet(e.getAttribute("data-kzfig")).then(function(imgs){
         if(!imgs || !imgs.length) return;
-        e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">' + (e.getAttribute("data-kzlabel") || "図") + '：タップで拡大</div>';
+        e.innerHTML = imgs.map(function(u){ return '<img alt="図" src="' + u + '" style="' + (e.getAttribute("data-imgq") ? 'width:calc(100% + 28px);max-width:none;margin:6px 0 6px -14px;border:0;border-radius:0;background:#fff' : 'width:100%;max-width:640px;border:1px solid var(--line,#ddd);border-radius:6px;margin:6px 0;background:#fff') + '">'; }).join("") + '<div class="config-note" style="margin:0 0 6px">' + (e.getAttribute("data-kzlabel") || "図") + '：タップで拡大</div>';
         if(e.getAttribute("data-imgq")){ var ps = e.previousElementSibling; if(ps && /(^|\s)(mt-stem|kk-q)(\s|$)/.test(ps.className)) ps.style.display = "none"; }   // 写真に問題文が写っているので、文字の問題文は隠す
         e.onclick = function(ev){ var t = ev.target; if(!t || t.tagName !== "IMG") return; var o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);overflow:auto;-webkit-overflow-scrolling:touch"; o.innerHTML = '<img src="' + t.src + '" style="width:200%;max-width:none;background:#fff">'; o.onclick = function(){ o.remove(); }; document.body.appendChild(o); };
       }); });
