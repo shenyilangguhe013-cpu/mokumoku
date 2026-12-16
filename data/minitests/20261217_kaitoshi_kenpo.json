@@ -1,0 +1,45 @@
+{
+ "id": "20261217_kaitoshi_kenpo",
+ "date": "2026-12-17",
+ "name": "解き直し",
+ "title": "憲法（これで完成）・6問",
+ "kanzen": "kenpo",
+ "questions": [
+  {
+   "q": 1,
+   "kz": 9,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 2,
+   "kz": 30,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 3,
+   "kz": 56,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 4,
+   "kz": 84,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 5,
+   "kz": 106,
+   "subject": "憲法",
+   "field": "憲法"
+  },
+  {
+   "q": 6,
+   "kz": 132,
+   "subject": "憲法",
+   "field": "憲法"
+  }
+ ]
+}
