@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-16T01:32:41.204Z",
+  "exportedAt": "2026-12-16T09:06:59.457Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -3906,6 +3906,20 @@
       "endedAt": "2026-12-16T03:13:00.000Z",
       "completedNatural": true,
       "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1797412019414_gkfrzn",
+      "date": "2026-12-16",
+      "type": "qualification",
+      "plannedMinutes": 60,
+      "actualMinutes": 60,
+      "note": "",
+      "subject": "行政学",
+      "startedAt": "2026-12-16T03:00:00.000Z",
+      "endedAt": "2026-12-16T04:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
       "reviewTags": []
     }
   ]
