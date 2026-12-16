@@ -3279,6 +3279,7 @@
   // 専門科目(政治学・行政学・行政法)の今日の復習は、講義で習った章だけに絞る(本人の指示・恒久)。国際法ほかは絞らない。
   // 章の範囲は data/lecture_scope.json と、科目別進捗の済回数から決める。講義が進むと自動で広がる。
   let lectureScope = null;
+  window.go5Warmed = function(){ try{ if(typeof renderScore === "function") renderScore(); }catch(e){} };
   async function fetchLectureScope(){
     try{
       const r = await fetch(PROGRESS_URL.replace("progress.json", "lecture_scope.json") + "?_=" + Date.now(), { cache: "no-store" });
@@ -3316,7 +3317,7 @@
     const inScope = rvScopeFilter();
     const today = kkDayNum(kqNowJst());
     const jstDay = ms => Math.floor((ms + 9*3600*1000) / 86400000);
-    const xs = { kk: [], ic: [], mt: [] }, os = [];
+    const xs = { kk: [], ic: [], mt: [], g5: [] }, os = [];
     const put = (src, id, plan, extra) => {
       if(!plan || plan.dueDay > today) return;
       (plan.kind === "x" ? xs[src] : os).push(Object.assign({ src, id, kind: plan.kind, dueDay: plan.dueDay }, extra || {}));
@@ -3368,15 +3369,17 @@
         put("mt", key, rvPlan(list, key), { jiji: f.q.subject === "時事" ? 0 : 1 });
       });
     }
+    // 5択演習(これで完成): 5択画面の記録から。専門科目は、一問一答と同じく講義で習った章だけ
+    try{ if(window.go5 && window.go5Banks) window.go5.due(inScope, today).forEach(x => put("g5", x.key, { kind: x.x ? "x" : "o", dueDay: x.day }, { n: x.n })); }catch(e){}
     const byDue = (a, b) => a.dueDay - b.dueDay || (a.n || 0) - (b.n || 0);
-    xs.kk.sort(byDue); xs.ic.sort(byDue);
+    xs.kk.sort(byDue); xs.ic.sort(byDue); xs.g5.sort(byDue);
     xs.mt.sort((a, b) => a.jiji - b.jiji || a.dueDay - b.dueDay);   // ミニテストは時事を先に
     os.sort(byDue);
     const pick = a => a.map(x => ({ src: x.src, id: x.id, kind: x.kind }));
-    const round = pick(xs.kk.slice(0, KK_REVIEW_MAX)).concat(pick(xs.ic.slice(0, KK_REVIEW_MAX)), pick(xs.mt.slice(0, KK_REVIEW_MAX)), pick(os.slice(0, RV_O_ROUND_MAX)));
-    const nX = xs.kk.length + xs.ic.length + xs.mt.length;
+    const round = pick(xs.kk.slice(0, KK_REVIEW_MAX)).concat(pick(xs.ic.slice(0, KK_REVIEW_MAX)), pick(xs.mt.slice(0, KK_REVIEW_MAX)), pick(xs.g5.slice(0, KK_REVIEW_MAX)), pick(os.slice(0, RV_O_ROUND_MAX)));
+    const nX = xs.kk.length + xs.ic.length + xs.mt.length + xs.g5.length;
     return { round, nX, nO: os.length, total: nX + os.length,
-      detail: { kk: Math.min(xs.kk.length, KK_REVIEW_MAX), ic: Math.min(xs.ic.length, KK_REVIEW_MAX), mt: Math.min(xs.mt.length, KK_REVIEW_MAX), o: Math.min(os.length, RV_O_ROUND_MAX) } };
+      detail: { kk: Math.min(xs.kk.length, KK_REVIEW_MAX), ic: Math.min(xs.ic.length, KK_REVIEW_MAX), mt: Math.min(xs.mt.length, KK_REVIEW_MAX), g5: Math.min(xs.g5.length, KK_REVIEW_MAX), o: Math.min(os.length, RV_O_ROUND_MAX) } };
   }
   function rvLabel(rv){   // 画面の説明文
     return `今回${rv.round.length}問／全部で${rv.total}問（×の復習${rv.nX}・○の確認${rv.nO}）`;
@@ -3438,6 +3441,7 @@
       return;
     }
     if(it.src === "mt"){ rvRenderMt(el, head, nextBtn, it); return; }
+    if(it.src === "g5"){ rvRenderG5(el, head, nextBtn, it); return; }
     const q = (kkQuestions.items || []).find(x=>x.id === it.id);
     const p = kkReview.picked;
     el.innerHTML = head + `
@@ -3496,6 +3500,27 @@
     }
     el.innerHTML = head + meta + `<div class="kk-q">${icText(q.stem)}</div>` + kzFig(q) + body;
     kkReviewFit(el, String(q.stem).length + opts.join("").length, answered);
+  }
+  // 5択演習(これで完成)の復習1問
+  function rvRenderG5(el, head, nextBtn, it){
+    const f = window.go5 && window.go5.find(it.id);
+    if(!f){ el.innerHTML = head + `<p class="config-note">問題を読み込めませんでした。</p>` + nextBtn; return; }
+    const { p } = f, r = kkReview.results[kkReview.i], answered = r !== undefined, pk = kkReview.picked;
+    const meta = `<div class="kk-meta">5択演習 ／ ${esc(f.subject)} ／ 問${esc(p.no)} ／ ${esc(p.src)}</div>`;
+    const opts = p.options.map((o, i) => { const n = i + 1;
+      return `<button type="button" class="kk-opt${answered ? (n === p.ans ? " ok" : (n === pk ? " ng" : "")) : ""}" ${answered ? "disabled" : ""} data-action="kk-review-g5pick" data-v="${n}"><b>${n}</b> ${esc(o)}</button>`; }).join("");
+    const bar = answered ? `<div class="kk-rv-bar"><span class="kk-rv-res">${r ? `<b class="kk-ok">正解 ${p.ans}</b>` : `<b class="kk-ng">不正解</b>　正解は <b class="kk-ok">${p.ans}</b>`}</span>${nextBtn}</div><details class="kk-rv-exp" open><summary>解説</summary><div style="white-space:pre-wrap;line-height:1.7">${esc(p.exp)}</div></details>` : "";
+    el.innerHTML = head + meta + `<div class="kk-q" style="white-space:pre-wrap">${esc(p.stem)}</div>` + opts + bar;
+    kkReviewFit(el, String(p.stem).length + p.options.join("").length, answered);
+  }
+  function kkReviewG5Pick(n){
+    if(!kkReview || kkReview.picked) return;
+    const it = kkReview.items[kkReview.i], f = window.go5 && window.go5.find(it.id); if(!f) return;
+    const ok = n === f.p.ans;
+    window.go5.rec(f.id, f.p.no, ok);
+    kkReview.picked = n; kkReview.results[kkReview.i] = ok;
+    reviewAnswered();
+    kkRenderReview();
   }
   function kkReviewMtPick(n){
     if(!kkReview || kkReview.picked) return;
@@ -5081,6 +5106,8 @@
       const parts = Object.values(agg);
       if(parts.length) out.push({ id:s.id, date:s.date, kind:"mini", title:"ミニテスト " + (s.name || ""), parts });
     });
+    // 5択演習(これで完成): 日付×科目ごとの正解数。ミニテストと同じ「ミニ」として推移に入れる
+    try{ if(window.go5) window.go5.daily().forEach(d => { const date = new Date(d.d * 86400000).toISOString().slice(0, 10); out.push({ id:"g5_" + d.d + "_" + d.field, date, kind:"mini", title:"5択演習 " + d.field, parts:[{ field:d.field, correct:d.correct, total:d.total }] }); }); }catch(e){}
     return out.sort((a,b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   }
   function scSeries(all, f){
@@ -5686,6 +5713,8 @@
       kkReviewPick(el.dataset.k);
     } else if(action==="kk-review-ic"){
       kkReviewIc(el.dataset.v === "1");
+    } else if(action==="kk-review-g5pick"){
+      kkReviewG5Pick(Number(el.dataset.v));
     } else if(action==="kk-review-mtpick"){
       kkReviewMtPick(Number(el.dataset.v));
     } else if(action==="kk-review-mtself"){
@@ -8696,6 +8725,35 @@
   }
   function log(){ try{ return JSON.parse(localStorage.getItem(LOGK) || "{}") || {}; }catch(e){ return {}; } }
   function logPut(o){ try{ localStorage.setItem(LOGK, JSON.stringify(o)); }catch(e){} }
+  function rec(id, no, ok){
+    var L = log(), r = L[id + ":" + no] || { a: 0, c: 0 }; r.a++; if(ok) r.c++; r.l = ok; r.t = Date.now(); r.h = (r.h || []).concat([{ d: dayNum(), ok: ok }]).slice(-8); L[id + ":" + no] = r; logPut(L);
+  }
+  var PFX = { kenpo: "kenpo", kokusai: "kokusai", seiji: "seijigaku", gyosei: "gyoseigaku", gyosei_sk: "gyoseigakusk", gyoseiho: "gyoseiho" };
+  var FIELD = { kenpo: "憲法", seiji: "政治学", kokusai: "国際関係" };
+  window.go5 = {
+    /* 今日の復習に混ぜる問題: 習った範囲の絞り込み(inScope)は、同じ科目の一問一答カードID(例 seijigaku:12-1)で判定する */
+    due: function(inScope, today){
+      var L = log(), out = [], B = window.go5Banks || {};
+      Object.keys(L).forEach(function(k){
+        var i = k.indexOf(":"), id = k.slice(0, i), no = k.slice(i + 1), b = B[id]; if(!b) return;
+        var d = dueOf(L[k]); if(!d || d.day > today) return;
+        if(inScope && PFX[id] && !inScope(PFX[id] + ":" + no + "-1")) return;
+        out.push({ key: k, x: d.x, day: d.day, n: Number(no) });
+      });
+      return out;
+    },
+    find: function(k){ var i = k.indexOf(":"), id = k.slice(0, i), no = Number(k.slice(i + 1)), b = (window.go5Banks || {})[id]; if(!b) return null; var p = b.problems.filter(function(x){ return x.no === no; })[0]; return p ? { id: id, p: p, subject: (SUBJ.filter(function(s){ return s[0] === id; })[0] || [0, id])[1] } : null; },
+    rec: rec,
+    /* 得点の推移用: 日付×科目(憲法・政治学・国際関係)ごとの正解数と問題数。1問に残る直近8回ぶんの記録から数える */
+    daily: function(){
+      var L = log(), by = {};
+      Object.keys(L).forEach(function(k){
+        var id = k.slice(0, k.indexOf(":")), f = FIELD[id]; if(!f) return;
+        (L[k].h || []).forEach(function(h){ var key = h.d + "|" + f; var o = by[key] || (by[key] = { d: h.d, field: f, correct: 0, total: 0 }); o.total++; if(h.ok) o.correct++; });
+      });
+      return Object.keys(by).map(function(k){ return by[k]; });
+    }
+  };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ensure(){
     if(ov) return ov;
@@ -8743,8 +8801,8 @@
   }
   function pick(k){
     if(st.picked) return; st.picked = k;
-    var p = st.ps[st.i], ok = k === p.ans, L = log();
-    var r = L[st.id + ":" + p.no] || { a: 0, c: 0 }; r.a++; if(ok) r.c++; r.l = ok; r.t = Date.now(); r.h = (r.h || []).concat([{ d: dayNum(), ok: ok }]).slice(-8); L[st.id + ":" + p.no] = r; logPut(L);
+    var p = st.ps[st.i], ok = k === p.ans;
+    rec(st.id, p.no, ok);
     if(ok) st.ok++; else st.wrong.push(p.no);
     var btns = ov.querySelectorAll('button[data-g5="pick"]');
     btns.forEach(function(b){
@@ -8778,6 +8836,8 @@
     (window.privAutoload ? window.privAutoload() : Promise.resolve()).catch(function(){}).then(getAll).then(function(o){ banks = o; home(); });
   };
   document.addEventListener("click", function(e){ if(e.target.closest("#go5-open")) window.go5Open(); });
+  function warm(){ return (window.privAutoload ? window.privAutoload() : Promise.resolve()).catch(function(){}).then(getAll).then(function(o){ window.go5Banks = o; try{ if(window.go5Warmed) window.go5Warmed(); }catch(e){} }); }
+  window.go5Warm = warm; warm();
 })();
 </script>
 </body>
