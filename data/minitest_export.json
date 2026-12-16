@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-16T00:59:31.365Z",
+  "exportedAt": "2026-12-16T18:15:03.386Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -7840,6 +7840,85 @@
           "field": "憲法",
           "ok": false,
           "p": 2
+        }
+      ]
+    },
+    {
+      "id": "mt_1797444902916_pn4sbf",
+      "date": "2026-12-17",
+      "name": "水曜A",
+      "testId": "20261214A_kenpo",
+      "minutes": 68,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 3
+        },
+        {
+          "q": 2,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 3,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 4,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 5,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 3
+        },
+        {
+          "q": 6,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 1
+        },
+        {
+          "q": 7,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 5
+        },
+        {
+          "q": 8,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 2
+        },
+        {
+          "q": 9,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 3
+        },
+        {
+          "q": 10,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 4
         }
       ]
     }
