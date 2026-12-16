@@ -3471,16 +3471,25 @@
     try{ tok = localStorage.getItem("mokumoku_gh_token_v1"); map = (JSON.parse(localStorage.getItem("mokumoku_kzpages_v1") || "null") || {})[bank]; }catch(e){}
     if(!map || typeof window.kanzenFigGet !== "function" || typeof window.enshuPageFetch !== "function") return qs;
     const pdf = "kz_" + bank;
+    let amap = null; try{ amap = ((JSON.parse(localStorage.getItem("mokumoku_kzpages_v1") || "null") || {}).apages || {})[bank]; }catch(e){}
     const one = async pg => { const k = "enshu:" + pdf + ":" + pg; const c = await window.kanzenFigGet(k); if(c && c.length) return true; if(!tok) return false; try{ await window.enshuPageFetch(pdf, pg, tok); return true; }catch(e){ return false; } };
     const work = Promise.all(qs.map(async q => {
-      if(q.fig || !q.options || !q.options.length || q.kz == null || !map[String(q.kz)]) return q;
+      if((q.fig && bank !== "suuteki") || !q.options || !q.options.length || q.kz == null || !map[String(q.kz)]) return q;
       const pgs = String(map[String(q.kz)]).split("_");
       const oks = await Promise.all(pgs.map(one));
       if(!oks.every(Boolean)) return q;
-      return Object.assign({}, q, { fig: "enshu:" + pdf + ":" + pgs.join("_"), imgq: true, options: ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"].slice(0, q.options.length) });
+      let xf = q.xfig;
+      if(bank === "suuteki" && amap && amap[String(q.kz)]){ const ap = String(amap[String(q.kz)]).split("_"); if((await Promise.all(ap.map(one))).every(Boolean)) xf = "enshu:" + pdf + ":" + ap.join("_"); }
+      return Object.assign({}, q, { xfig: xf, fig: "enshu:" + pdf + ":" + pgs.join("_"), imgq: true, options: ["写真の1番", "写真の2番", "写真の3番", "写真の4番", "写真の5番"].slice(0, q.options.length) });
     }));
     return await Promise.race([work, new Promise(res => setTimeout(() => res(qs), 12000))]);
   }
+  window.kzPageEnsure = async function(pdf, pgStr){
+    let tok = null; try{ tok = localStorage.getItem("mokumoku_gh_token_v1"); }catch(e){}
+    if(typeof window.kanzenFigGet !== "function") return false;
+    const one = async pg => { const c = await window.kanzenFigGet("enshu:" + pdf + ":" + pg); if(c && c.length) return true; if(!tok || typeof window.enshuPageFetch !== "function") return false; try{ await window.enshuPageFetch(pdf, pg, tok); return true; }catch(e){ return false; } };
+    return (await Promise.all(String(pgStr).split("_").map(one))).every(Boolean);
+  };
   async function kzPagesLoad(){
     if(window.__kzPages) return window.__kzPages;
     try{ const r = await fetch("data/briefs/kokusai/kanzen_pages.json", { cache: "no-cache" }); if(r.ok) window.__kzPages = await r.json(); }catch(err){}
@@ -8729,7 +8738,7 @@
 <script>
 /* 5択で解く: 「これで完成」の問題を、科目を選んで1問ずつ5択で解く画面。問題は非公開リポジトリから自動で端末(IndexedDB)に入る。結果は端末(localStorage)に記録する */
 (function(){
-  var SUBJ = [["kenpo","憲法"],["kokusai","国際関係"],["seiji","政治学"],["gyosei","行政学"],["gyosei_sk","行政学（政治国際区分）"],["gyoseiho","行政法"]];
+  var SUBJ = [["kenpo","憲法"],["kokusai","国際関係"],["seiji","政治学"],["gyosei","行政学"],["gyosei_sk","行政学（政治国際区分）"],["gyoseiho","行政法"],["suuteki","数的処理"]];
   var LOGK = "mokumoku_go5_log_v1", db = null, banks = null, ov = null, st = {};
   function idb(){ return new Promise(function(res, rej){ var q = indexedDB.open("mokumoku_practice_v1", 1); q.onupgradeneeded = function(){ q.result.createObjectStore("kv"); }; q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ rej(q.error); }; }); }
   window.go5Put = function(id, b){ return idb().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(b, id); t.oncomplete = res; t.onerror = function(){ rej(t.error); }; }); }); };
@@ -8811,10 +8820,16 @@
     st = { id: id, ps: ps, i: 0, ok: 0, wrong: [], picked: 0 }; q();
   }
   function q(){
+    var p0 = st.ps[st.i];
+    if(p0 && p0.pg && !p0._ready){
+      ov.innerHTML = head("読み込み中…") + '<p class="config-note">問題ページの写真を読み込んでいます。</p>';
+      var tk = st; window.kzPageEnsure(p0.pdf || "kz_suuteki", p0.pg).then(function(ok){ p0._ready = true; p0._photo = ok; if(st === tk) q(); }); return;
+    }
     var p = st.ps[st.i], nm = (SUBJ.filter(function(s){ return s[0] === st.id; })[0] || [0, ""])[1];
     var h = head(nm + "　" + (st.i + 1) + " / " + st.ps.length);
     h += '<div style="color:var(--sub);font-size:13px;margin-bottom:6px">問' + p.no + '　' + esc(p.src) + '</div>';
-    h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:15px;margin-bottom:8px">' + esc(p.stem) + '</div>';
+    if(p.pg && p._photo) h += '<div><div class="kzfig" data-imgq="1" data-kzlabel="問題ページ" data-kzfig="enshu:' + (p.pdf || "kz_suuteki") + ':' + p.pg + '"></div></div>';
+    else h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:15px;margin-bottom:8px">' + esc(p.stem) + (p.pg ? '\n（写真を読み込めませんでした。通信を確認して、もう一度開いてください）' : '') + '</div>';
     p.options.forEach(function(o, k){ h += '<button data-g5="pick" data-k="' + (k + 1) + '" style="' + BTN + 'line-height:1.6"><b>' + (k + 1) + '</b>　' + esc(o) + '</button>'; });
     ov.innerHTML = h; ov.scrollTop = 0; st.picked = 0;
   }
@@ -8830,9 +8845,11 @@
       else if(n === k){ b.style.borderColor = "var(--danger)"; }
     });
     var h = '<div style="margin:10px 0 6px;font-size:16px;font-weight:700;color:' + (ok ? "var(--green)" : "var(--danger)") + '">' + (ok ? "○ 正解" : "× 不正解（正解は " + p.ans + "）") + '</div>';
-    h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px">' + esc(p.exp) + '</div>';
+    if(p.apg){ h += '<div id="g5-apg"></div>'; }
+    else h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px">' + esc(p.exp) + '</div>';
     h += '<button data-g5="next" style="' + BTN + 'text-align:center;background:var(--accent);color:#fff;border-color:var(--accent);margin-top:12px"><b>' + (st.i + 1 < st.ps.length ? "次の問題へ" : "結果を見る") + '</b></button>';
     var d = document.createElement("div"); d.innerHTML = h; ov.appendChild(d);
+    if(p.apg){ var ph = d.querySelector("#g5-apg"); window.kzPageEnsure(p.pdf || "kz_suuteki", p.apg).then(function(ok){ if(ph) ph.innerHTML = ok ? '<div><div class="kzfig" data-kzlabel="解説ページ" data-kzfig="enshu:' + (p.pdf || "kz_suuteki") + ':' + p.apg + '"></div></div>' : '<div class="config-note">解説の写真を読み込めませんでした。通信を確認してください。</div>'; }); }
     d.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   function result(){
