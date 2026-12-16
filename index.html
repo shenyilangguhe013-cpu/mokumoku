@@ -8686,6 +8686,14 @@
   function idb(){ return new Promise(function(res, rej){ var q = indexedDB.open("mokumoku_practice_v1", 1); q.onupgradeneeded = function(){ q.result.createObjectStore("kv"); }; q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ rej(q.error); }; }); }
   window.go5Put = function(id, b){ return idb().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(b, id); t.oncomplete = res; t.onerror = function(){ rej(t.error); }; }); }); };
   function getAll(){ return idb().then(function(d){ return new Promise(function(res){ var o = {}, r = d.transaction("kv").objectStore("kv").openCursor(); r.onsuccess = function(){ var c = r.result; if(c){ o[c.key] = c.value; c.continue(); } else res(o); }; r.onerror = function(){ res(o); }; }); }).catch(function(){ return {}; }); }
+  function dayNum(ms){ return Math.floor(((ms == null ? Date.now() : ms) + 9 * 3600000) / 86400000); }
+  /* 復習の日: ×がある問題は 1→3→7→14日後(4回続けて正解で卒業)、○だけの問題は 14日後→さらに45日後に1回ずつ(今日の復習と同じ間隔) */
+  function dueOf(r){
+    var h = r && (r.h && r.h.length ? r.h : (r.t ? [{ d: dayNum(r.t), ok: !!r.l }] : null)); if(!h) return null;
+    var last = h[h.length - 1].d, X = [1, 3, 7, 14], O = [14, 45];
+    if(h.some(function(x){ return !x.ok; })){ var k = 0; for(var i = h.length - 1; i >= 0 && h[i].ok; i--) k++; return k >= X.length ? null : { x: true, day: last + X[k] }; }
+    var rev = h.length - 1; return rev >= O.length ? null : { x: false, day: last + O[rev] };
+  }
   function log(){ try{ return JSON.parse(localStorage.getItem(LOGK) || "{}") || {}; }catch(e){ return {}; } }
   function logPut(o){ try{ localStorage.setItem(LOGK, JSON.stringify(o)); }catch(e){} }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -8703,23 +8711,24 @@
     h += '<p class="config-note">科目を選んで、1問ずつ5択で解きます。答えるとすぐ正誤と解説が出ます。</p>';
     SUBJ.forEach(function(s){
       var b = banks[s[0]]; if(!b) return;
-      var n = b.problems.length, done = 0, ok = 0;
-      b.problems.forEach(function(p){ var r = L[s[0] + ":" + p.no]; if(r){ done++; if(r.l) ok++; } });
-      h += '<button data-g5="subj" data-id="' + s[0] + '" style="' + BTN + '"><b>' + esc(s[1]) + '</b><br><span style="color:var(--sub);font-size:13px">' + n + '問 ・ 解いた ' + done + ' ・ 直近で正解 ' + ok + '</span></button>';
+      var n = b.problems.length, done = 0, ok = 0, du = 0, td = dayNum();
+      b.problems.forEach(function(p){ var r = L[s[0] + ":" + p.no]; if(r){ done++; if(r.l) ok++; } var d = dueOf(r); if(d && d.day <= td) du++; });
+      h += '<button data-g5="subj" data-id="' + s[0] + '" style="' + BTN + '"><b>' + esc(s[1]) + '</b><br><span style="color:var(--sub);font-size:13px">' + n + '問 ・ 解いた ' + done + ' ・ 直近で正解 ' + ok + (du ? ' ・ <b style="color:var(--danger)">復習 ' + du + '問</b>' : '') + '</span></button>';
     });
     ov.innerHTML = h;
   }
   function modes(id){
     var b = banks[id], L = log(), nm = (SUBJ.filter(function(s){ return s[0] === id; })[0] || [0, id])[1];
-    var un = 0, wr = 0; b.problems.forEach(function(p){ var r = L[id + ":" + p.no]; if(!r) un++; else if(!r.l) wr++; });
+    var un = 0, wr = 0, du = 0, td = dayNum(); b.problems.forEach(function(p){ var r = L[id + ":" + p.no]; if(!r) un++; else if(!r.l) wr++; var d = dueOf(r); if(d && d.day <= td) du++; });
     function mb(k, label, n){ return '<button data-g5="start" data-id="' + id + '" data-mode="' + k + '" style="' + BTN + '"' + (n === 0 ? ' disabled' : '') + '><b>' + label + '</b>' + (n != null ? ' <span style="color:var(--sub);font-size:13px">（' + n + '問）</span>' : '') + '</button>'; }
     ov.innerHTML = head(nm) + '<button data-g5="home" style="border:0;background:none;color:var(--accent);font-size:14px;font-family:inherit;padding:0 0 6px">← 科目へ戻る</button>'
-      + mb("all", "はじめから（問題番号順）", b.problems.length) + mb("un", "まだ解いていない問題だけ", un) + mb("wr", "直近で間違えた問題だけ", wr) + mb("r10", "ランダム10問", Math.min(10, b.problems.length));
+      + mb("due", "今日の復習（間隔をあけて出す問題）", du) + mb("all", "はじめから（問題番号順）", b.problems.length) + mb("un", "まだ解いていない問題だけ", un) + mb("wr", "直近で間違えた問題だけ", wr) + mb("r10", "ランダム10問", Math.min(10, b.problems.length));
   }
   function start(id, mode){
     var b = banks[id], L = log(), ps = b.problems.slice();
     if(mode === "un") ps = ps.filter(function(p){ return !L[id + ":" + p.no]; });
     else if(mode === "wr") ps = ps.filter(function(p){ var r = L[id + ":" + p.no]; return r && !r.l; });
+    else if(mode === "due"){ var td = dayNum(); ps = ps.map(function(p){ return [p, dueOf(L[id + ":" + p.no])]; }).filter(function(x){ return x[1] && x[1].day <= td; }).sort(function(a, b){ return (b[1].x - a[1].x) || (a[1].day - b[1].day); }).map(function(x){ return x[0]; }).slice(0, 10); }
     else if(mode === "r10"){ ps.sort(function(){ return Math.random() - .5; }); ps = ps.slice(0, 10); }
     if(!ps.length){ modes(id); return; }
     st = { id: id, ps: ps, i: 0, ok: 0, wrong: [], picked: 0 }; q();
@@ -8735,7 +8744,7 @@
   function pick(k){
     if(st.picked) return; st.picked = k;
     var p = st.ps[st.i], ok = k === p.ans, L = log();
-    var r = L[st.id + ":" + p.no] || { a: 0, c: 0 }; r.a++; if(ok) r.c++; r.l = ok; r.t = Date.now(); L[st.id + ":" + p.no] = r; logPut(L);
+    var r = L[st.id + ":" + p.no] || { a: 0, c: 0 }; r.a++; if(ok) r.c++; r.l = ok; r.t = Date.now(); r.h = (r.h || []).concat([{ d: dayNum(), ok: ok }]).slice(-8); L[st.id + ":" + p.no] = r; logPut(L);
     if(ok) st.ok++; else st.wrong.push(p.no);
     var btns = ov.querySelectorAll('button[data-g5="pick"]');
     btns.forEach(function(b){
