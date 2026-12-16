@@ -842,6 +842,7 @@
     </section>
 
     <section class="tab" id="tab-ichimon" data-tab="ichimon">
+      <button type="button" id="go5-open" class="btn block" style="margin:0 0 10px">📝 5択で解く（これで完成）</button>
       <div class="ic-seg" id="ic-seg"></div>
       <div class="card view-hidden" id="mttest-card"></div>
       <div class="card view-hidden" id="toeic-card"></div>
@@ -6993,6 +6994,10 @@
           const j = await get(m.decks);
           if(j && j.decks){ const cur = (await dkGet()) || {}; cur.decks = Object.assign({}, cur.decks || {}, j.decks); await dkPut(cur); }
         }
+        for(const id of Object.keys(m.practice || {})){
+          const pb = await get(m.practice[id]);
+          if(pb && Array.isArray(pb.problems) && pb.problems.length && window.go5Put) await window.go5Put(id, pb);
+        }
         const keys = { kokusai: "kanzen_bank_v1", kenpo: "kanzen_bank_kenpo_v1", suuteki: "kanzen_bank_suuteki_v1" };
         for(const id of Object.keys(m.banks || {})){
           if(!keys[id]) continue;
@@ -8671,6 +8676,99 @@
     p=Number(p)||1; var o=ov(); o.style.display="flex"; msg("読み込み中…");
     ensure().then(function(d){ if(d) show(p+OFF); else importUi(p); }).catch(function(e){ msg("開けませんでした："+(e&&e.message||e)); });
   };
+})();
+</script>
+<script>
+/* 5択で解く: 「これで完成」の問題を、科目を選んで1問ずつ5択で解く画面。問題は非公開リポジトリから自動で端末(IndexedDB)に入る。結果は端末(localStorage)に記録する */
+(function(){
+  var SUBJ = [["kenpo","憲法"],["kokusai","国際関係"],["seiji","政治学"],["gyosei","行政学"],["gyosei_sk","行政学（政治国際区分）"],["gyoseiho","行政法"]];
+  var LOGK = "mokumoku_go5_log_v1", db = null, banks = null, ov = null, st = {};
+  function idb(){ return new Promise(function(res, rej){ var q = indexedDB.open("mokumoku_practice_v1", 1); q.onupgradeneeded = function(){ q.result.createObjectStore("kv"); }; q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ rej(q.error); }; }); }
+  window.go5Put = function(id, b){ return idb().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(b, id); t.oncomplete = res; t.onerror = function(){ rej(t.error); }; }); }); };
+  function getAll(){ return idb().then(function(d){ return new Promise(function(res){ var o = {}, r = d.transaction("kv").objectStore("kv").openCursor(); r.onsuccess = function(){ var c = r.result; if(c){ o[c.key] = c.value; c.continue(); } else res(o); }; r.onerror = function(){ res(o); }; }); }).catch(function(){ return {}; }); }
+  function log(){ try{ return JSON.parse(localStorage.getItem(LOGK) || "{}") || {}; }catch(e){ return {}; } }
+  function logPut(o){ try{ localStorage.setItem(LOGK, JSON.stringify(o)); }catch(e){} }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ensure(){
+    if(ov) return ov;
+    ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + var(--safe-t)) 14px calc(24px + var(--safe-b));display:none";
+    ov.addEventListener("click", onClick); document.body.appendChild(ov); return ov;
+  }
+  var BTN = "border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-size:15px;font-family:inherit;width:100%;text-align:left;margin:6px 0;";
+  function head(t){ return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1;font-size:17px">' + esc(t) + '</b><button data-g5="close" style="border:0;background:var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-family:inherit;color:var(--ink)">✕ とじる</button></div>'; }
+  function home(){
+    var L = log(), h = head("5択で解く");
+    if(!banks || !Object.keys(banks).length){ ov.innerHTML = h + '<p class="config-note">問題がまだ入っていません。GitHub同期のトークンを設定して、アプリを読み込み直してください。</p>'; return; }
+    h += '<p class="config-note">科目を選んで、1問ずつ5択で解きます。答えるとすぐ正誤と解説が出ます。</p>';
+    SUBJ.forEach(function(s){
+      var b = banks[s[0]]; if(!b) return;
+      var n = b.problems.length, done = 0, ok = 0;
+      b.problems.forEach(function(p){ var r = L[s[0] + ":" + p.no]; if(r){ done++; if(r.l) ok++; } });
+      h += '<button data-g5="subj" data-id="' + s[0] + '" style="' + BTN + '"><b>' + esc(s[1]) + '</b><br><span style="color:var(--sub);font-size:13px">' + n + '問 ・ 解いた ' + done + ' ・ 直近で正解 ' + ok + '</span></button>';
+    });
+    ov.innerHTML = h;
+  }
+  function modes(id){
+    var b = banks[id], L = log(), nm = (SUBJ.filter(function(s){ return s[0] === id; })[0] || [0, id])[1];
+    var un = 0, wr = 0; b.problems.forEach(function(p){ var r = L[id + ":" + p.no]; if(!r) un++; else if(!r.l) wr++; });
+    function mb(k, label, n){ return '<button data-g5="start" data-id="' + id + '" data-mode="' + k + '" style="' + BTN + '"' + (n === 0 ? ' disabled' : '') + '><b>' + label + '</b>' + (n != null ? ' <span style="color:var(--sub);font-size:13px">（' + n + '問）</span>' : '') + '</button>'; }
+    ov.innerHTML = head(nm) + '<button data-g5="home" style="border:0;background:none;color:var(--accent);font-size:14px;font-family:inherit;padding:0 0 6px">← 科目へ戻る</button>'
+      + mb("all", "はじめから（問題番号順）", b.problems.length) + mb("un", "まだ解いていない問題だけ", un) + mb("wr", "直近で間違えた問題だけ", wr) + mb("r10", "ランダム10問", Math.min(10, b.problems.length));
+  }
+  function start(id, mode){
+    var b = banks[id], L = log(), ps = b.problems.slice();
+    if(mode === "un") ps = ps.filter(function(p){ return !L[id + ":" + p.no]; });
+    else if(mode === "wr") ps = ps.filter(function(p){ var r = L[id + ":" + p.no]; return r && !r.l; });
+    else if(mode === "r10"){ ps.sort(function(){ return Math.random() - .5; }); ps = ps.slice(0, 10); }
+    if(!ps.length){ modes(id); return; }
+    st = { id: id, ps: ps, i: 0, ok: 0, wrong: [], picked: 0 }; q();
+  }
+  function q(){
+    var p = st.ps[st.i], nm = (SUBJ.filter(function(s){ return s[0] === st.id; })[0] || [0, ""])[1];
+    var h = head(nm + "　" + (st.i + 1) + " / " + st.ps.length);
+    h += '<div style="color:var(--sub);font-size:13px;margin-bottom:6px">問' + p.no + '　' + esc(p.src) + '</div>';
+    h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:15px;margin-bottom:8px">' + esc(p.stem) + '</div>';
+    p.options.forEach(function(o, k){ h += '<button data-g5="pick" data-k="' + (k + 1) + '" style="' + BTN + 'line-height:1.6"><b>' + (k + 1) + '</b>　' + esc(o) + '</button>'; });
+    ov.innerHTML = h; ov.scrollTop = 0; st.picked = 0;
+  }
+  function pick(k){
+    if(st.picked) return; st.picked = k;
+    var p = st.ps[st.i], ok = k === p.ans, L = log();
+    var r = L[st.id + ":" + p.no] || { a: 0, c: 0 }; r.a++; if(ok) r.c++; r.l = ok; r.t = Date.now(); L[st.id + ":" + p.no] = r; logPut(L);
+    if(ok) st.ok++; else st.wrong.push(p.no);
+    var btns = ov.querySelectorAll('button[data-g5="pick"]');
+    btns.forEach(function(b){
+      var n = Number(b.dataset.k); b.disabled = true;
+      if(n === p.ans){ b.style.borderColor = "var(--green)"; b.style.background = "var(--accent-soft)"; }
+      else if(n === k){ b.style.borderColor = "var(--danger)"; }
+    });
+    var h = '<div style="margin:10px 0 6px;font-size:16px;font-weight:700;color:' + (ok ? "var(--green)" : "var(--danger)") + '">' + (ok ? "○ 正解" : "× 不正解（正解は " + p.ans + "）") + '</div>';
+    h += '<div style="white-space:pre-wrap;line-height:1.7;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px">' + esc(p.exp) + '</div>';
+    h += '<button data-g5="next" style="' + BTN + 'text-align:center;background:var(--accent);color:#fff;border-color:var(--accent);margin-top:12px"><b>' + (st.i + 1 < st.ps.length ? "次の問題へ" : "結果を見る") + '</b></button>';
+    var d = document.createElement("div"); d.innerHTML = h; ov.appendChild(d);
+    d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function result(){
+    var n = st.ps.length;
+    ov.innerHTML = head("結果") + '<div style="font-size:28px;font-weight:700;margin:8px 0">' + st.ok + ' / ' + n + '　<span style="font-size:16px;color:var(--sub)">正答率 ' + Math.round(st.ok / n * 100) + '%</span></div>'
+      + (st.wrong.length ? '<p class="config-note">間違えた問題：' + st.wrong.map(function(x){ return "問" + x; }).join("・") + '</p>' : '<p class="config-note">全問正解です。</p>')
+      + '<button data-g5="start" data-id="' + st.id + '" data-mode="wr" style="' + BTN + '"' + (st.wrong.length ? "" : " disabled") + '><b>間違えた問題をもう一度</b></button>'
+      + '<button data-g5="subj" data-id="' + st.id + '" style="' + BTN + '"><b>この科目の出し方を選ぶ</b></button><button data-g5="home" style="' + BTN + '"><b>科目の一覧へ</b></button>';
+  }
+  function onClick(e){
+    var b = e.target.closest("[data-g5]"); if(!b || b.disabled) return; var a = b.dataset.g5;
+    if(a === "close"){ ov.style.display = "none"; document.body.style.overflow = ""; }
+    else if(a === "home") home(); else if(a === "subj") modes(b.dataset.id);
+    else if(a === "start") start(b.dataset.id, b.dataset.mode);
+    else if(a === "pick") pick(Number(b.dataset.k));
+    else if(a === "next"){ st.i++; if(st.i < st.ps.length) q(); else result(); }
+  }
+  window.go5Open = function(){
+    ensure(); ov.style.display = "block"; document.body.style.overflow = "hidden"; ov.innerHTML = head("5択で解く") + '<p class="config-note">読み込み中…</p>';
+    (window.privAutoload ? window.privAutoload() : Promise.resolve()).catch(function(){}).then(getAll).then(function(o){ banks = o; home(); });
+  };
+  document.addEventListener("click", function(e){ if(e.target.closest("#go5-open")) window.go5Open(); });
 })();
 </script>
 </body>
