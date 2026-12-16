@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-16T09:06:59.457Z",
+  "exportedAt": "2026-12-16T18:15:05.871Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,6 +1064,20 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_task_2026-11-10_task1",
+      "date": "2026-11-10",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "憲法 講義1コマ（約2時間）",
+      "subject": "憲法",
+      "startedAt": "2026-11-10T03:00:00.000Z",
+      "endedAt": "2026-11-10T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -3895,6 +3909,62 @@
       "reviewTags": []
     },
     {
+      "id": "r_ic_ic_1797295068079_8x78qq",
+      "date": "2026-12-15",
+      "type": "qualification",
+      "plannedMinutes": 13,
+      "actualMinutes": 13,
+      "note": "一問一答 憲法 これで完成演習(伊藤塾)",
+      "subject": "一問一答",
+      "startedAt": "2026-12-15T03:00:00.000Z",
+      "endedAt": "2026-12-15T03:13:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797298504354_gtwlf5",
+      "date": "2026-12-15",
+      "type": "qualification",
+      "plannedMinutes": 2,
+      "actualMinutes": 2,
+      "note": "一問一答 憲法 これで完成演習(伊藤塾)",
+      "subject": "一問一答",
+      "startedAt": "2026-12-15T03:00:00.000Z",
+      "endedAt": "2026-12-15T03:02:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797298822044_y60h1x",
+      "date": "2026-12-15",
+      "type": "qualification",
+      "plannedMinutes": 5,
+      "actualMinutes": 5,
+      "note": "一問一答 憲法 これで完成演習(伊藤塾)",
+      "subject": "一問一答",
+      "startedAt": "2026-12-15T03:00:00.000Z",
+      "endedAt": "2026-12-15T03:05:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797300539626_v742cj",
+      "date": "2026-12-15",
+      "type": "qualification",
+      "plannedMinutes": 29,
+      "actualMinutes": 29,
+      "note": "一問一答 憲法 これで完成演習(伊藤塾)",
+      "subject": "一問一答",
+      "startedAt": "2026-12-15T03:00:00.000Z",
+      "endedAt": "2026-12-15T03:29:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
       "id": "r_mt_mt_1797382770914_r9i8xs",
       "date": "2026-12-16",
       "type": "qualification",
@@ -3920,6 +3990,20 @@
       "endedAt": "2026-12-16T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_mt_mt_1797444902916_pn4sbf",
+      "date": "2026-12-17",
+      "type": "qualification",
+      "plannedMinutes": 68,
+      "actualMinutes": 68,
+      "note": "ミニテスト水曜A",
+      "subject": "ミニテスト",
+      "startedAt": "2026-12-17T03:00:00.000Z",
+      "endedAt": "2026-12-17T04:08:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
       "reviewTags": []
     }
   ]
