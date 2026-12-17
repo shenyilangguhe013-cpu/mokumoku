@@ -6758,12 +6758,27 @@
     }
   }
 
+  // ミニテストを表示している間だけ、2本指の拡大・縮小を許可する
+  (function mtPinchZoom(){
+    const vp = document.querySelector('meta[name="viewport"]'); if(!vp) return;
+    const base = vp.getAttribute("content"); let on = false;
+    setInterval(() => {
+      const c = document.getElementById("mttest-card"); const vis = !!(c && c.getClientRects().length > 0 && getComputedStyle(c).visibility !== "hidden");
+      if(vis === on) return; on = vis;
+      vp.setAttribute("content", vis ? base.replace("maximum-scale=1", "maximum-scale=5") : base);
+    }, 600);
+  })();
+
   (function setupMiniTest(){
     const el = document.getElementById("minitest-card");
     if(!el) return;
     const onClick = e => {
       const t = e.target.closest("button");
       if(!t) return;
+      // 解答・解説の開閉で再描画しても、見ている位置から動かさない
+      if(t.dataset.mtPick !== undefined || t.dataset.mtExp !== undefined || t.dataset.mtRepick !== undefined || t.dataset.mtShow !== undefined || t.dataset.mtTk !== undefined || t.dataset.mtFilter || t.dataset.mtRvfilter){
+        const y0 = window.scrollY; [0, 60, 250, 700].forEach(ms => setTimeout(() => window.scrollTo(0, y0), ms));
+      }
       if(t.dataset.mtReload){ mtLoadTests(); }
       else if(t.dataset.mtSubj !== undefined){ mtSubj = t.dataset.mtSubj; renderMiniTest(); }
       else if(t.dataset.mtOpen){ mtOpenId = t.dataset.mtOpen; mtTake = mtNewTake(t.dataset.mtOpenf || "all"); renderMiniTest(); }
