@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-17T02:59:24.463Z",
+  "exportedAt": "2026-12-17T11:54:39.147Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -4018,6 +4018,34 @@
       "endedAt": "2026-12-17T03:22:00.000Z",
       "completedNatural": true,
       "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797485178251_bwl3c1",
+      "date": "2026-12-17",
+      "type": "qualification",
+      "plannedMinutes": 146,
+      "actualMinutes": 146,
+      "note": "一問一答 2026 政治・国際・人文 専門 コースA 一問一答",
+      "subject": "一問一答",
+      "startedAt": "2026-12-17T03:00:00.000Z",
+      "endedAt": "2026-12-17T05:26:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1797508479093_1h4si7",
+      "date": "2026-12-17",
+      "type": "qualification",
+      "plannedMinutes": 120,
+      "actualMinutes": 120,
+      "note": "",
+      "subject": "行政学",
+      "startedAt": "2026-12-17T03:00:00.000Z",
+      "endedAt": "2026-12-17T05:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
       "reviewTags": []
     }
   ]
