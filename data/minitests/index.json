@@ -420,6 +420,20 @@
    "name": "解き直し",
    "title": "数的処理（これで完成）・4問",
    "file": "20261217_kaitoshi_suuteki.json"
+  },
+  {
+   "id": "20261218_kaitoshi_kenpo",
+   "date": "2026-12-18",
+   "name": "解き直し",
+   "title": "憲法（これで完成）・6問",
+   "file": "20261218_kaitoshi_kenpo.json"
+  },
+  {
+   "id": "20261218_kaitoshi_suuteki",
+   "date": "2026-12-18",
+   "name": "解き直し",
+   "title": "数的処理（これで完成）・4問",
+   "file": "20261218_kaitoshi_suuteki.json"
   }
  ]
 }
