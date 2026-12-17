@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-16T18:15:03.386Z",
+  "exportedAt": "2026-12-17T02:59:22.616Z",
   "sessions": [
     {
       "id": "mt_1792457965883_vk55ga",
@@ -7919,6 +7919,57 @@
           "field": "憲法",
           "ok": false,
           "p": 4
+        }
+      ]
+    },
+    {
+      "id": "mt_1797476361984_hup2nd",
+      "date": "2026-12-17",
+      "name": "解き直し",
+      "testId": "20261217_kaitoshi_kenpo",
+      "minutes": 22,
+      "rows": [
+        {
+          "q": 1,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 2,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": false,
+          "p": 5
+        },
+        {
+          "q": 3,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 4
+        },
+        {
+          "q": 4,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 5
+        },
+        {
+          "q": 5,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 3
+        },
+        {
+          "q": 6,
+          "subject": "憲法",
+          "field": "憲法",
+          "ok": true,
+          "p": 2
         }
       ]
     }
