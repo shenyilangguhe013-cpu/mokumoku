@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-18T03:35:09.369Z",
+  "exportedAt": "2026-12-18T15:31:22.151Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -1064,20 +1064,6 @@
       "endedAt": "2026-11-10T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
-      "reviewTags": []
-    },
-    {
-      "id": "r_task_2026-11-10_task1",
-      "date": "2026-11-10",
-      "type": "qualification",
-      "plannedMinutes": 120,
-      "actualMinutes": 120,
-      "note": "憲法 講義1コマ（約2時間）",
-      "subject": "憲法",
-      "startedAt": "2026-11-10T03:00:00.000Z",
-      "endedAt": "2026-11-10T05:00:00.000Z",
-      "completedNatural": true,
-      "completedUnits": 0,
       "reviewTags": []
     },
     {
@@ -4049,6 +4035,20 @@
       "reviewTags": []
     },
     {
+      "id": "r_ic_ic_1797485178251_bwl3c1",
+      "date": "2026-12-17",
+      "type": "qualification",
+      "plannedMinutes": 146,
+      "actualMinutes": 146,
+      "note": "一問一答 2026 政治・国際・人文 専門 コースA 一問一答",
+      "subject": "一問一答",
+      "startedAt": "2026-12-17T03:00:00.000Z",
+      "endedAt": "2026-12-17T05:26:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
       "id": "r_ic_ic_1797522190786_q3fki1",
       "date": "2026-12-18",
       "type": "qualification",
@@ -4086,6 +4086,20 @@
       "subject": "行政学",
       "startedAt": "2026-12-18T03:00:00.000Z",
       "endedAt": "2026-12-18T04:30:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1797607882102_qxm3dt",
+      "date": "2026-12-18",
+      "type": "qualification",
+      "plannedMinutes": 60,
+      "actualMinutes": 60,
+      "note": "",
+      "subject": "行政学",
+      "startedAt": "2026-12-18T03:00:00.000Z",
+      "endedAt": "2026-12-18T04:00:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
       "reviewTags": []
