@@ -407,14 +407,14 @@
    },
    "gyoseigaku_enshu": {
     "filter": "unseen",
-    "group": "中央地方関係",
+    "group": "行政統制と行政改革",
     "src": ""
    }
   },
   "deckId": "gyoseigaku_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1797636667462
+  "at": 1797636690055
  },
- "updatedAt": "2026-12-18T23:31:22.496Z"
+ "updatedAt": "2026-12-18T23:31:45.531Z"
 }
