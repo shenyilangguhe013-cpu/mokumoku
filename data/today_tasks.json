@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "isRestDay": false,
   "tasks": [
     {
@@ -25,6 +25,17 @@
     },
     {
       "id": "task3",
+      "text": "ミニテストB（約20分）",
+      "details": [
+        "国際関係・10問",
+        "紙に印刷して解く"
+      ],
+      "subject": null,
+      "minutes": 20,
+      "done": false
+    },
+    {
+      "id": "task4",
       "text": "数的処理の解き直し（約40分）",
       "details": [
         "数的推理の誤答から"
@@ -34,7 +45,18 @@
       "done": false
     },
     {
-      "id": "task4",
+      "id": "task5",
+      "text": "国際関係の復習（約30分）",
+      "details": [
+        "アプリのブリーフを読み返し",
+        "クイズの解き直し"
+      ],
+      "subject": null,
+      "minutes": 30,
+      "done": false
+    },
+    {
+      "id": "task6",
       "text": "文章理解 過去問ゼミ2問（約20分）",
       "details": [
         "現代文 No.003",
