@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-18T23:40:55.672Z",
+  "exportedAt": "2026-12-18T23:43:45.565Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10779,6 +10779,19 @@
         {
           "cardId": "gyoseigaku:83-1",
           "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1797637424534_z3tu3a",
+      "date": "2026-12-19",
+      "deckId": "gyoseigaku_enshu",
+      "deckTitle": "行政学 これで完成演習(伊藤塾)",
+      "minutes": 2,
+      "rows": [
+        {
+          "cardId": "gyoseigaku:75-4",
+          "ok": false
         }
       ]
     }
