@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-17T15:43:11.765Z",
+  "exportedAt": "2026-12-18T23:30:48.939Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10720,6 +10720,19 @@
         },
         {
           "cardId": "seiji26:23-1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "ic_1797636648607_2qkjwy",
+      "date": "2026-12-19",
+      "deckId": "seiji26_senmon",
+      "deckTitle": "2026 政治・国際・人文 専門 コースA 一問一答",
+      "minutes": 1,
+      "rows": [
+        {
+          "cardId": "seiji26:5-5",
           "ok": true
         }
       ]
