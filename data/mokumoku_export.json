@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-17T15:29:11.313Z",
+  "exportedAt": "2026-12-18T03:35:09.369Z",
   "records": [
     {
       "id": "r_1790476084386_8wd670",
@@ -4021,20 +4021,6 @@
       "reviewTags": []
     },
     {
-      "id": "r_ic_ic_1797485178251_bwl3c1",
-      "date": "2026-12-17",
-      "type": "qualification",
-      "plannedMinutes": 146,
-      "actualMinutes": 146,
-      "note": "一問一答 2026 政治・国際・人文 専門 コースA 一問一答",
-      "subject": "一問一答",
-      "startedAt": "2026-12-17T03:00:00.000Z",
-      "endedAt": "2026-12-17T05:26:00.000Z",
-      "completedNatural": true,
-      "completedUnits": 0,
-      "reviewTags": []
-    },
-    {
       "id": "r_1797508479093_1h4si7",
       "date": "2026-12-17",
       "type": "qualification",
@@ -4058,6 +4044,48 @@
       "subject": "行政学",
       "startedAt": "2026-12-17T03:00:00.000Z",
       "endedAt": "2026-12-17T04:00:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 1,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797522190786_q3fki1",
+      "date": "2026-12-18",
+      "type": "qualification",
+      "plannedMinutes": 14,
+      "actualMinutes": 14,
+      "note": "一問一答 2026 政治・国際・人文 専門 コースA 一問一答",
+      "subject": "一問一答",
+      "startedAt": "2026-12-18T03:00:00.000Z",
+      "endedAt": "2026-12-18T03:14:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_ic_ic_1797522205052_ktnglj",
+      "date": "2026-12-18",
+      "type": "qualification",
+      "plannedMinutes": 1,
+      "actualMinutes": 1,
+      "note": "一問一答 2026 政治・国際・人文 専門 コースA 一問一答",
+      "subject": "一問一答",
+      "startedAt": "2026-12-18T03:00:00.000Z",
+      "endedAt": "2026-12-18T03:01:00.000Z",
+      "completedNatural": true,
+      "completedUnits": 0,
+      "reviewTags": []
+    },
+    {
+      "id": "r_1797564909331_xa5b5t",
+      "date": "2026-12-18",
+      "type": "qualification",
+      "plannedMinutes": 90,
+      "actualMinutes": 90,
+      "note": "",
+      "subject": "行政学",
+      "startedAt": "2026-12-18T03:00:00.000Z",
+      "endedAt": "2026-12-18T04:30:00.000Z",
       "completedNatural": true,
       "completedUnits": 1,
       "reviewTags": []
