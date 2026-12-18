@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T01:04:51+09:00",
+  "updatedAt": "2026-12-19T00:53:43+09:00",
   "baselineDate": "2026-09-27",
   "subjects": [
     {
@@ -71,6 +71,11 @@
       "subject": "行政法",
       "done": 0,
       "total": 27
+    },
+    {
+      "subject": "経済財政学",
+      "done": 0,
+      "total": 16
     },
     {
       "subject": "憲法",
