@@ -407,14 +407,14 @@
    },
    "gyoseigaku_enshu": {
     "filter": "unseen",
-    "group": "行政学史・行政理論・組織理論",
+    "group": "中央地方関係",
     "src": ""
    }
   },
-  "deckId": "seiji26_senmon",
+  "deckId": "gyoseigaku_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1797522198056
+  "at": 1797636667462
  },
- "updatedAt": "2026-12-18T15:31:15.359Z"
+ "updatedAt": "2026-12-18T23:31:22.496Z"
 }
