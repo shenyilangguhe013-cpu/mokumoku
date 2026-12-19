@@ -366,7 +366,7 @@
     "src": ""
    },
    "kenpo_enshu": {
-    "filter": "unseen",
+    "filter": "all",
     "group": "11. 内閣",
     "src": ""
    },
@@ -411,10 +411,10 @@
     "src": ""
    }
   },
-  "deckId": "gyoseigaku_enshu",
+  "deckId": "kenpo_enshu",
   "order": "shuffle",
   "limit": "",
-  "at": 1797636690055
+  "at": 1797673924764
  },
- "updatedAt": "2026-12-18T23:31:45.531Z"
+ "updatedAt": "2026-12-19T09:52:09.334Z"
 }
