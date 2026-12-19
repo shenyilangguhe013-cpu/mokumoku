@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-19T08:21:53.052Z",
+  "exportedAt": "2026-12-19T08:32:23.527Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10884,6 +10884,11 @@
     "gijutsu-mid:030": {
       "d": "gijutsu_chukan",
       "t": 1796198450090,
+      "on": true
+    },
+    "gyoseigaku:92-5": {
+      "d": "gyoseigaku_enshu",
+      "t": 1797669127975,
       "on": true
     }
   }
