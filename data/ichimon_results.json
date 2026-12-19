@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-19T08:32:23.527Z",
+  "exportedAt": "2026-12-19T08:33:07.937Z",
   "sessions": [
     {
       "id": "ic_1792591752054_cxeaq0",
@@ -10828,6 +10828,51 @@
           "ok": true
         }
       ]
+    },
+    {
+      "id": "ic_1797669187183_70j5kl",
+      "date": "2026-12-19",
+      "deckId": "gyoseigaku_enshu",
+      "deckTitle": "行政学 これで完成演習(伊藤塾)",
+      "minutes": 10,
+      "rows": [
+        {
+          "cardId": "gyoseigaku:86-1",
+          "ok": true
+        },
+        {
+          "cardId": "gyoseigaku:72-2",
+          "ok": true
+        },
+        {
+          "cardId": "gyoseigaku:95-1",
+          "ok": true
+        },
+        {
+          "cardId": "gyoseigaku:71-1",
+          "ok": false
+        },
+        {
+          "cardId": "gyoseigaku:71-5",
+          "ok": true
+        },
+        {
+          "cardId": "gyoseigaku:90-5",
+          "ok": false
+        },
+        {
+          "cardId": "gyoseigaku:65-2",
+          "ok": false
+        },
+        {
+          "cardId": "gyoseigaku:92-5",
+          "ok": true
+        },
+        {
+          "cardId": "gyoseigaku:78-4",
+          "ok": false
+        }
+      ]
     }
   ],
   "bookmarks": {
@@ -10889,6 +10934,11 @@
     "gyoseigaku:92-5": {
       "d": "gyoseigaku_enshu",
       "t": 1797669127975,
+      "on": true
+    },
+    "gyoseigaku:78-4": {
+      "d": "gyoseigaku_enshu",
+      "t": 1797669185281,
       "on": true
     }
   }
